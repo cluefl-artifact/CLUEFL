@@ -1,0 +1,43 @@
+[Case 149]
+
+Title: nvfp4 models stopped working on Apple M3 | 0.23.1 : mlx runner failed
+
+Description:
+### What is the issue?
+
+A recent update decided to wage a personal vendetta against my local Ollama setup with *-nvfp4 - Gemma4 in particular. The charming error message reads: "This library is using a deployment target (0x00020008) that is not supported on this OS." Very helpful, truly.
+
+I'm not upset. I'm fine. The installer, in its infinite wisdom, chose the silent treatment - not a single word about breaking changes, just a casual drive by sabotage. No warning, no changelog pop-up, no "hey buddy, this might ruin your day." Just vibes and a broken setup.
+
+### Relevant log output
+
+```shell
+% ollama run gemma4:26b-nvfp4
+Error: 500 Internal Server Error: mlx runner failed: panic: mlx: Failed to load the default metallib. This library is using a deployment target (0x00020008) that is not supported on this OS. library not found library not found library not found  at /Users/runner/work/ollama/ollama/build/metal-v3/_deps/mlx-c-src/mlx/c/transforms.cpp:73 (exit: exit status 2)
+```
+
+### OS
+
+macOS
+
+### GPU
+
+Apple
+
+### CPU
+
+Apple
+
+### Ollama version
+
+0.23.2
+---
+Using qwen3.6:27b-coding-mxfp8, I got this error :
+> 500 internal server error: mlx runner failed: error: layer 0: conv1d weight must be 2d after sanitization, got 0d (exit: exit status 1)
+
+I confirm this happens only with 0.23.1. 
+Reverting to 0.23.0 is fine (direct link : http://ollama.com/download/Ollama-darwin.zip?version=0.23.0).
+
+Might be related to issue https://github.com/ollama/ollama/issues/15822
+
+_hardware: Macbook pro M3 Max RAM 48GB Sequoia 15.6_

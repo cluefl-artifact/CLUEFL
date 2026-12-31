@@ -1,0 +1,6 @@
+[Case 1]
+
+Title: do not regenerate embeddings layers when not changed | only regenerate diff of embedding layer
+
+Description:
+---

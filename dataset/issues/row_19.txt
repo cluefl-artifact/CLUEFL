@@ -1,0 +1,6 @@
+[Case 19]
+
+Title: Better validation for model names in `ollama create` and `ollama cp`
+
+Description:
+Today creating `ollama create mymodel:my:tag` will work

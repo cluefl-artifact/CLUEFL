@@ -1,0 +1,26 @@
+[Case 100]
+
+Title: Models get stuck in stopping state
+
+Description:
+### What is the issue?
+
+Possibly similar or related to https://github.com/ollama/ollama/issues/6380. But I'm opening this issue because I don't see semaphore errors when this happens.
+
+I notice that when I am issuing a lot of requests (code generation/fill in the middle tasks), the code completion model cannot stop, and then ollama gets locked up. Logs (without debug mode on) just show the model being loaded, and then any subsequent API requests. The service has to be restarted in order to get responses working again. I actually set up a 0.3.14 ollama instance proxied through OpenWebUI to get the code completion model working properly, as 0.3.14 does not have this problem.
+
+### OS
+
+Linux
+
+### GPU
+
+AMD
+
+### CPU
+
+AMD
+
+### Ollama version
+
+0.4.2,0.43-rc0

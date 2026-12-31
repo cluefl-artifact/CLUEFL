@@ -1,0 +1,185 @@
+[Case 109]
+
+Title: Performance downgrade on 2-way AMD EPYC 9654 after updating to Ollama 0.5.11 | Ollama 0.5.9 Update make my CPU inference slower
+
+Description:
+### What is the issue?
+
+# Issue Description
+
+Greetings,
+
+Recently I adopted Ollama 0.5.7 to deploy DeepSeek-R1 (671b and 70b) on my personal server. Due to limited GPU resource, the 671b version mainly run on my CPU. However, after updating to Ollama 0.5.11, I found that the inference performance downgrades severely (about 40%, dropped to about 1.5 tok/s from 2.5 tok/s). 
+
+Here is a simple benchmark. Using model `SIGJNF/deepseek-r1-671b-1.58bit:latest` pulled from Ollama repository. I created a copy of this model, named it as `deepseek-r1:671b-q1.58-gpulimited` and set `num_gpu` to `18` in order to fit my hardware environment. I ran the model with `ollama run deepseek-r1:671b-q1.58-gpulimited --verbose` and tested the performance in 3 different Ollama installations, using the same prompt "`介绍一下自己吧`" (which means "Please introduce yourself" in English). The testing process was sequential, no reboot or shutdown was executed during the process.
+
+In Ollama 0.5.11, upgraded from Ollama 0.5.7:
+
+```
+total duration:       3m13.7901213s
+load duration:        14.1334ms
+prompt eval count:    6 token(s)
+prompt eval duration: 749ms
+prompt eval rate:     8.01 tokens/s
+eval count:           258 token(s)
+eval duration:        3m13.026s
+eval rate:            1.34 tokens/s
+```
+
+In Ollama 0.5.11, installed after uninstalling Ollama 0.5.11:
+
+```
+total duration:       52.0926227s
+load duration:        13.4893ms
+prompt eval count:    6 token(s)
+prompt eval duration: 3.279s
+prompt eval rate:     1.83 tokens/s
+eval count:           69 token(s)
+eval duration:        48.799s
+eval rate:            1.41 tokens/s
+```
+
+In Ollama 0.5.7, installed after uninstalling Ollama 0.5.11:
+
+```
+total duration:       21.1420094s
+load duration:        14.63ms
+prompt eval count:    6 token(s)
+prompt eval duration: 625ms
+prompt eval rate:     9.60 tokens/s
+eval count:           54 token(s)
+eval duration:        20.501s
+eval rate:            2.63 tokens/s
+```
+
+Also, in Ollama 0.5.7, the inference process only utilizes about 80% of CPU. However, in Ollama 0.5.11, the inference process utilizes 100% of my CPU.
+
+# OS Version
+
+Windows Server 2022 Datacenter, Build `20348.2700`
+
+# CPU
+
+2x AMD EPYC 9654 (AVX512 enabled)
+
+# GPU
+
+2x NVIDIA GeForce RTX 3090 24GB (NVLink not connected)
+
+Driver version 561.09
+
+CUDA Toolkit version 12.6
+
+# RAM
+
+16x 32GB DDR5 RECC 4800MHz
+
+# Ollama Environment Variables
+
+```
+SetX OLLAMA_DEBUG false
+SetX OLLAMA_FLASH_ATTENTION false
+SetX OLLAMA_HOST http://0.0.0.0:12450
+SetX OLLAMA_INTEL_GPU false
+SetX OLLAMA_KEEP_ALIVE 2h45m
+SetX OLLAMA_LOAD_TIMEOUT 25m0s 
+SetX OLLAMA_MAX_QUEUE 512 
+SetX OLLAMA_MODELS E:\Ollama\Models 
+SetX OLLAMA_MULTIUSER_CACHE true 
+SetX OLLAMA_NOHISTORY false 
+SetX OLLAMA_NOPRUNE false 
+SetX OLLAMA_ORIGINS *
+SetX OLLAMA_SCHED_SPREAD true
+```
+
+### Relevant log output
+
+```shell
+
+```
+
+### OS
+
+Windows
+
+### GPU
+
+AMD, Nvidia
+
+### CPU
+
+AMD
+
+### Ollama version
+
+0.5.7 / 0.5.11
+---
+### What is the issue?
+
+Hi,
+
+Just updated Ollama from 0.5.7 > 0.5.9 and run my favorite LLM and noticed major performance drop on my dual Xeon 6126 setup. Went from ~3 t/s down to ~2 t/s. This is not great for me... Just to be sure this is correct I downgraded Ollama back to 0.5.7 and performance is restored!
+
+Both of my CPUs have AVX512 instructions however it seems that using those instructions can in fact slows down inference performance?? I'm confused on this one... can some one explain this to me :)
+
+My system is a Fujitsu RX2530 M4 1U server, dual Xeon 6126 with 384GB ram, no GPU and NUMA disabled.
+
+
+> Ollama 0.5.7 CPU only inference results:
+
+total duration: 6m14.6106603s
+
+load duration: 45.356ms
+
+prompt eval count: 13 token(s)
+
+prompt eval duration: 3.047s
+
+prompt eval rate: 4.27 tokens/s
+
+eval count: 1208 token(s)
+
+eval duration: 6m11.51s
+
+eval rate: 3.25 tokens/s
+
+
+> Ollama 0.5.9 CPU only inference results:
+
+total duration: 14m48.8803918s
+
+load duration: 49.9412ms
+
+prompt eval count: 13 token(s)
+
+prompt eval duration: 4.337s
+
+prompt eval rate: 3.00 tokens/s
+
+eval count: 1688 token(s)
+
+eval duration: 14m44.491s
+
+eval rate: 1.91 tokens/s
+
+### Relevant log output
+
+```shell
+
+```
+
+### OS
+
+Windows
+
+### GPU
+
+_No response_
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.5.9

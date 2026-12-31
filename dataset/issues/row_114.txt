@@ -1,0 +1,357 @@
+[Case 114]
+
+Title: GGML_ASSERT(talloc->buffer_id >= 0) failed
+
+Description:
+### What is the issue?
+
+I get the exact same problem as described in #9863 on ollama 0.6.6. This happens in conjunction with open-webui and gemma3:12b. Long-running answers trigger this bug reliably after about 10 minutes of runtime.
+
+```
+Apr 25 16:16:16 robert-desktop ollama[1890128]: [GIN] 2025/04/25 - 16:16:16 | 200 |        10m32s |       127.0.0.1 | POST     "/api/chat"
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.125+02:00 level=WARN source=ggml.go:152 msg="key not found" key=general.alignment default=32
+Apr 25 16:16:17 robert-desktop ollama[1890128]: ggml-alloc.c:819: GGML_ASSERT(talloc->buffer_id >= 0) failed
+Apr 25 16:16:17 robert-desktop ollama[1890128]: /usr/local/bin/ollama(+0x11021a8)[0x558cc69591a8]
+Apr 25 16:16:17 robert-desktop ollama[1890128]: /usr/local/bin/ollama(+0x1102526)[0x558cc6959526]
+Apr 25 16:16:17 robert-desktop ollama[1890128]: /usr/local/bin/ollama(+0x10ef8f5)[0x558cc69468f5]
+Apr 25 16:16:17 robert-desktop ollama[1890128]: /usr/local/bin/ollama(+0x10f101b)[0x558cc694801b]
+Apr 25 16:16:17 robert-desktop ollama[1890128]: /usr/local/bin/ollama(+0x1116005)[0x558cc696d005]
+Apr 25 16:16:17 robert-desktop ollama[1890128]: /usr/local/bin/ollama(+0x111645b)[0x558cc696d45b]
+Apr 25 16:16:17 robert-desktop ollama[1890128]: /usr/local/bin/ollama(+0x117071b)[0x558cc69c771b]
+Apr 25 16:16:17 robert-desktop ollama[1890128]: /usr/local/bin/ollama(+0x334801)[0x558cc5b8b801]
+Apr 25 16:16:17 robert-desktop ollama[1890128]: SIGABRT: abort
+Apr 25 16:16:17 robert-desktop ollama[1890128]: PC=0x7f292b6a4ebc m=11 sigcode=18446744073709551610
+Apr 25 16:16:17 robert-desktop ollama[1890128]: signal arrived during cgo execution
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 8 gp=0xc0000b4c40 m=11 mp=0xc0000a8808 [syscall]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.cgocall(0x558cc69c7700, 0xc000015af8)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/cgocall.go:167 +0x4b fp=0xc000015ad0 sp=0xc000015a98 pc=0x558cc5b8114b
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/ollama/ollama/ml/backend/ggml._Cfunc_ggml_backend_sched_graph_compute_async(0x7f28c0001ac0, 0x7f28b0002e60)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         _cgo_gotypes.go:516 +0x4a fp=0xc000015af8 sp=0xc000015ad0 pc=0x558cc5f7e6aa
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/ollama/ollama/ml/backend/ggml.(*Context).Compute.func1(...)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/ollama/ollama/ml/backend/ggml/ggml.go:529
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/ollama/ollama/ml/backend/ggml.(*Context).Compute(0xc0000d0900, {0xc00306e750, 0x1, 0x0?})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/ollama/ollama/ml/backend/ggml/ggml.go:529 +0x96 fp=0xc000015b88 sp=0xc000015af8 pc=0x558cc5f87956
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/ollama/ollama/model.Forward({0x558cc6e870b0, 0xc0000d0900}, {0x558cc6e7da90, 0xc00346e4e0}, {0xc008b52000, 0x200, 0x200}, {{0x558cc6e8fab0, 0xc00921c0c0}, {0x0, ...}, ...})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/ollama/ollama/model/model.go:313 +0x2b8 fp=0xc000015c70 sp=0xc000015b88 pc=0x558cc5fb57d8
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/ollama/ollama/runner/ollamarunner.(*Server).processBatch(0xc000361d40)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/ollama/ollama/runner/ollamarunner/runner.go:478 +0x476 fp=0xc000015f98 sp=0xc000015c70 pc=0x558cc6037ab6
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/ollama/ollama/runner/ollamarunner.(*Server).run(0xc000361d40, {0x558cc6e7edf0, 0xc000621130})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/ollama/ollama/runner/ollamarunner/runner.go:364 +0x4e fp=0xc000015fb8 sp=0xc000015f98 pc=0x558cc60375ee
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/ollama/ollama/runner/ollamarunner.Execute.gowrap2()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/ollama/ollama/runner/ollamarunner/runner.go:906 +0x28 fp=0xc000015fe0 sp=0xc000015fb8 pc=0x558cc603c0e8
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc000015fe8 sp=0xc000015fe0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by github.com/ollama/ollama/runner/ollamarunner.Execute in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/ollama/ollama/runner/ollamarunner/runner.go:906 +0xb37
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 1 gp=0xc000002380 m=nil [IO wait, 10 minutes]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc000017628 sp=0xc000017608 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.netpollblock(0xc000017678?, 0xc5b1dc06?, 0x8c?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/netpoll.go:575 +0xf7 fp=0xc000017660 sp=0xc000017628 pc=0x558cc5b49237
+Apr 25 16:16:17 robert-desktop ollama[1890128]: internal/poll.runtime_pollWait(0x7f28e43a1de0, 0x72)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/netpoll.go:351 +0x85 fp=0xc000017680 sp=0xc000017660 pc=0x558cc5b83665
+Apr 25 16:16:17 robert-desktop ollama[1890128]: internal/poll.(*pollDesc).wait(0xc000408f00?, 0x900000036?, 0x0)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         internal/poll/fd_poll_runtime.go:84 +0x27 fp=0xc0000176a8 sp=0xc000017680 pc=0x558cc5c0a9c7
+Apr 25 16:16:17 robert-desktop ollama[1890128]: internal/poll.(*pollDesc).waitRead(...)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         internal/poll/fd_poll_runtime.go:89
+Apr 25 16:16:17 robert-desktop ollama[1890128]: internal/poll.(*FD).Accept(0xc000408f00)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         internal/poll/fd_unix.go:620 +0x295 fp=0xc000017750 sp=0xc0000176a8 pc=0x558cc5c0fd95
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net.(*netFD).accept(0xc000408f00)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/fd_unix.go:172 +0x29 fp=0xc000017808 sp=0xc000017750 pc=0x558cc5c82ba9
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net.(*TCPListener).accept(0xc000321240)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/tcpsock_posix.go:159 +0x1b fp=0xc000017858 sp=0xc000017808 pc=0x558cc5c9855b
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net.(*TCPListener).Accept(0xc000321240)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/tcpsock.go:380 +0x30 fp=0xc000017888 sp=0xc000017858 pc=0x558cc5c97410
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net/http.(*onceCloseListener).Accept(0xc0000d21b0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         <autogenerated>:1 +0x24 fp=0xc0000178a0 sp=0xc000017888 pc=0x558cc5eaea44
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net/http.(*Server).Serve(0xc000324100, {0x558cc6e7caf8, 0xc000321240})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/http/server.go:3424 +0x30c fp=0xc0000179d0 sp=0xc0000178a0 pc=0x558cc5e8630c
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/ollama/ollama/runner/ollamarunner.Execute({0xc00012a030, 0xd, 0xd})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/ollama/ollama/runner/ollamarunner/runner.go:930 +0xec9 fp=0xc000017d08 sp=0xc0000179d0 pc=0x558cc603be49
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/ollama/ollama/runner.Execute({0xc00012a010?, 0x0?, 0x0?})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/ollama/ollama/runner/runner.go:20 +0xc9 fp=0xc000017d30 sp=0xc000017d08 pc=0x558cc603cac9
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/ollama/ollama/cmd.NewCLI.func2(0xc000034d00?, {0x558cc69e3055?, 0x4?, 0x558cc69e3059?})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/ollama/ollama/cmd/cmd.go:1365 +0x45 fp=0xc000017d58 sp=0xc000017d30 pc=0x558cc678bbe5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/spf13/cobra.(*Command).execute(0xc0000d4f08, {0xc0001c4fc0, 0xe, 0xe})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/spf13/cobra@v1.7.0/command.go:940 +0x85c fp=0xc000017e78 sp=0xc000017d58 pc=0x558cc5cfc1fc
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/spf13/cobra.(*Command).ExecuteC(0xc00035f508)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/spf13/cobra@v1.7.0/command.go:1068 +0x3a5 fp=0xc000017f30 sp=0xc000017e78 pc=0x558cc5cfca45
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/spf13/cobra.(*Command).Execute(...)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/spf13/cobra@v1.7.0/command.go:992
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/spf13/cobra.(*Command).ExecuteContext(...)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/spf13/cobra@v1.7.0/command.go:985
+Apr 25 16:16:17 robert-desktop ollama[1890128]: main.main()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/ollama/ollama/main.go:12 +0x4d fp=0xc000017f50 sp=0xc000017f30 pc=0x558cc678bf4d
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.main()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:283 +0x29d fp=0xc000017fe0 sp=0xc000017f50 pc=0x558cc5b5083d
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc000017fe8 sp=0xc000017fe0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 2 gp=0xc000002e00 m=nil [force gc (idle), 10 minutes]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc000070fa8 sp=0xc000070f88 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goparkunlock(...)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:441
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.forcegchelper()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:348 +0xb8 fp=0xc000070fe0 sp=0xc000070fa8 pc=0x558cc5b50b78
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc000070fe8 sp=0xc000070fe0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by runtime.init.7 in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:336 +0x1a
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 3 gp=0xc0000036c0 m=nil [GC sweep wait]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x558cc76e3701?, 0x0?, 0x0?, 0x0?, 0x0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc000071780 sp=0xc000071760 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goparkunlock(...)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:441
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.bgsweep(0xc0000a4000)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgcsweep.go:316 +0xdf fp=0xc0000717c8 sp=0xc000071780 pc=0x558cc5b3b23f
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcenable.gowrap1()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:204 +0x25 fp=0xc0000717e0 sp=0xc0000717c8 pc=0x558cc5b2f625
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc0000717e8 sp=0xc0000717e0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by runtime.gcenable in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:204 +0x66
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 4 gp=0xc000003880 m=nil [GC scavenge wait]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x10000?, 0x558cc6b9a8c8?, 0x0?, 0x0?, 0x0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc000071f78 sp=0xc000071f58 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goparkunlock(...)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:441
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.(*scavengerState).park(0x558cc76e5300)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgcscavenge.go:425 +0x49 fp=0xc000071fa8 sp=0xc000071f78 pc=0x558cc5b38c89
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.bgscavenge(0xc0000a4000)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgcscavenge.go:658 +0x59 fp=0xc000071fc8 sp=0xc000071fa8 pc=0x558cc5b39219
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcenable.gowrap2()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:205 +0x25 fp=0xc000071fe0 sp=0xc000071fc8 pc=0x558cc5b2f5c5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc000071fe8 sp=0xc000071fe0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by runtime.gcenable in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:205 +0xa5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 18 gp=0xc000106380 m=nil [finalizer wait, 10 minutes]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x1b8?, 0xc000002380?, 0x1?, 0x23?, 0xc000070688?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc000070630 sp=0xc000070610 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.runfinq()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mfinal.go:196 +0x107 fp=0xc0000707e0 sp=0xc000070630 pc=0x558cc5b2e5e7
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc0000707e8 sp=0xc0000707e0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by runtime.createfing in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mfinal.go:166 +0x3d
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 19 gp=0xc000106e00 m=nil [chan receive]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0xc000227540?, 0xc0076e6018?, 0x60?, 0xc7?, 0x558cc5c698e8?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc00006c718 sp=0xc00006c6f8 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.chanrecv(0xc000102310, 0x0, 0x1)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/chan.go:664 +0x445 fp=0xc00006c790 sp=0xc00006c718 pc=0x558cc5b207e5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.chanrecv1(0x0?, 0x0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/chan.go:506 +0x12 fp=0xc00006c7b8 sp=0xc00006c790 pc=0x558cc5b20372
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.unique_runtime_registerUniqueMapCleanup.func2(...)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1796
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.unique_runtime_registerUniqueMapCleanup.gowrap1()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1799 +0x2f fp=0xc00006c7e0 sp=0xc00006c7b8 pc=0x558cc5b327cf
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc00006c7e8 sp=0xc00006c7e0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by unique.runtime_registerUniqueMapCleanup in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1794 +0x85
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 20 gp=0xc000107340 m=nil [GC worker (idle)]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x29d91e40ade0b?, 0x3?, 0xa8?, 0x6?, 0x0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc00006cf38 sp=0xc00006cf18 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkWorker(0xc000103730)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1423 +0xe9 fp=0xc00006cfc8 sp=0xc00006cf38 pc=0x558cc5b31ae9
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkStartWorkers.gowrap1()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x25 fp=0xc00006cfe0 sp=0xc00006cfc8 pc=0x558cc5b319c5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc00006cfe8 sp=0xc00006cfe0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by runtime.gcBgMarkStartWorkers in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x105
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 5 gp=0xc000003dc0 m=nil [GC worker (idle)]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x29d982934d358?, 0x3?, 0x93?, 0x82?, 0x0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc000072738 sp=0xc000072718 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkWorker(0xc000103730)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1423 +0xe9 fp=0xc0000727c8 sp=0xc000072738 pc=0x558cc5b31ae9
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkStartWorkers.gowrap1()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x25 fp=0xc0000727e0 sp=0xc0000727c8 pc=0x558cc5b319c5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc0000727e8 sp=0xc0000727e0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by runtime.gcBgMarkStartWorkers in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x105
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 34 gp=0xc000306000 m=nil [GC worker (idle)]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x29d9828fdd287?, 0x3?, 0xd6?, 0x8?, 0x0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc00030c738 sp=0xc00030c718 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkWorker(0xc000103730)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1423 +0xe9 fp=0xc00030c7c8 sp=0xc00030c738 pc=0x558cc5b31ae9
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkStartWorkers.gowrap1()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x25 fp=0xc00030c7e0 sp=0xc00030c7c8 pc=0x558cc5b319c5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc00030c7e8 sp=0xc00030c7e0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by runtime.gcBgMarkStartWorkers in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x105
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 21 gp=0xc000107500 m=nil [GC worker (idle)]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x558cc7793b40?, 0x1?, 0x5d?, 0x6f?, 0x0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc00006d738 sp=0xc00006d718 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkWorker(0xc000103730)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1423 +0xe9 fp=0xc00006d7c8 sp=0xc00006d738 pc=0x558cc5b31ae9
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkStartWorkers.gowrap1()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x25 fp=0xc00006d7e0 sp=0xc00006d7c8 pc=0x558cc5b319c5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc00006d7e8 sp=0xc00006d7e0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by runtime.gcBgMarkStartWorkers in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x105
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 22 gp=0xc0001076c0 m=nil [GC worker (idle)]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x29d98293537ea?, 0x1?, 0x5f?, 0xc8?, 0x0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc00006df38 sp=0xc00006df18 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkWorker(0xc000103730)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1423 +0xe9 fp=0xc00006dfc8 sp=0xc00006df38 pc=0x558cc5b31ae9
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkStartWorkers.gowrap1()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x25 fp=0xc00006dfe0 sp=0xc00006dfc8 pc=0x558cc5b319c5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc00006dfe8 sp=0xc00006dfe0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by runtime.gcBgMarkStartWorkers in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x105
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 23 gp=0xc000107880 m=nil [GC worker (idle)]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x29d9828fe54b0?, 0x3?, 0x92?, 0x14?, 0x0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc00006e738 sp=0xc00006e718 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkWorker(0xc000103730)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1423 +0xe9 fp=0xc00006e7c8 sp=0xc00006e738 pc=0x558cc5b31ae9
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkStartWorkers.gowrap1()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x25 fp=0xc00006e7e0 sp=0xc00006e7c8 pc=0x558cc5b319c5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc00006e7e8 sp=0xc00006e7e0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by runtime.gcBgMarkStartWorkers in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x105
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 35 gp=0xc0003061c0 m=nil [GC worker (idle)]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x29d9828fe0256?, 0x3?, 0x70?, 0x53?, 0x0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc00030cf38 sp=0xc00030cf18 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkWorker(0xc000103730)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1423 +0xe9 fp=0xc00030cfc8 sp=0xc00030cf38 pc=0x558cc5b31ae9
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkStartWorkers.gowrap1()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x25 fp=0xc00030cfe0 sp=0xc00030cfc8 pc=0x558cc5b319c5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc00030cfe8 sp=0xc00030cfe0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by runtime.gcBgMarkStartWorkers in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x105
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 6 gp=0xc0000b4000 m=nil [GC worker (idle)]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x29d98293ece8d?, 0x3?, 0x1f?, 0x3b?, 0x0?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc000072f38 sp=0xc000072f18 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkWorker(0xc000103730)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1423 +0xe9 fp=0xc000072fc8 sp=0xc000072f38 pc=0x558cc5b31ae9
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gcBgMarkStartWorkers.gowrap1()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x25 fp=0xc000072fe0 sp=0xc000072fc8 pc=0x558cc5b319c5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc000072fe8 sp=0xc000072fe0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by runtime.gcBgMarkStartWorkers in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/mgc.go:1339 +0x105
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 502 gp=0xc000306a80 m=nil [IO wait]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0x4?, 0x0?, 0x0?, 0x0?, 0xb?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc0030455d8 sp=0xc0030455b8 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.netpollblock(0x558cc5ba77b8?, 0xc5b1dc06?, 0x8c?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/netpoll.go:575 +0xf7 fp=0xc003045610 sp=0xc0030455d8 pc=0x558cc5b49237
+Apr 25 16:16:17 robert-desktop ollama[1890128]: internal/poll.runtime_pollWait(0x7f28e43a1bb0, 0x72)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/netpoll.go:351 +0x85 fp=0xc003045630 sp=0xc003045610 pc=0x558cc5b83665
+Apr 25 16:16:17 robert-desktop ollama[1890128]: internal/poll.(*pollDesc).wait(0xc00328c000?, 0xc0031a4161?, 0x0)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         internal/poll/fd_poll_runtime.go:84 +0x27 fp=0xc003045658 sp=0xc003045630 pc=0x558cc5c0a9c7
+Apr 25 16:16:17 robert-desktop ollama[1890128]: internal/poll.(*pollDesc).waitRead(...)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         internal/poll/fd_poll_runtime.go:89
+Apr 25 16:16:17 robert-desktop ollama[1890128]: internal/poll.(*FD).Read(0xc00328c000, {0xc0031a4161, 0x1, 0x1})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         internal/poll/fd_unix.go:165 +0x27a fp=0xc0030456f0 sp=0xc003045658 pc=0x558cc5c0bcba
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net.(*netFD).Read(0xc00328c000, {0xc0031a4161?, 0xc0031b0098?, 0xc003045770?})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/fd_posix.go:55 +0x25 fp=0xc003045738 sp=0xc0030456f0 pc=0x558cc5c80c05
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net.(*conn).Read(0xc0001161f0, {0xc0031a4161?, 0xc0030dd880?, 0x558cc5f09e20?})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/net.go:194 +0x45 fp=0xc003045780 sp=0xc003045738 pc=0x558cc5c8efc5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net/http.(*connReader).backgroundRead(0xc0031a4150)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/http/server.go:690 +0x37 fp=0xc0030457c8 sp=0xc003045780 pc=0x558cc5e7ad17
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net/http.(*connReader).startBackgroundRead.gowrap2()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/http/server.go:686 +0x25 fp=0xc0030457e0 sp=0xc0030457c8 pc=0x558cc5e7ac45
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc0030457e8 sp=0xc0030457e0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by net/http.(*connReader).startBackgroundRead in goroutine 36
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/http/server.go:686 +0xb6
+Apr 25 16:16:17 robert-desktop ollama[1890128]: goroutine 36 gp=0xc000107a40 m=nil [select]:
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.gopark(0xc00329fa28?, 0x2?, 0x0?, 0xc4?, 0xc00329f894?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/proc.go:435 +0xce fp=0xc00329f6a8 sp=0xc00329f688 pc=0x558cc5b8444e
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.selectgo(0xc00329fa28, 0xc00329f890, 0x3bb?, 0x0, 0x4?, 0x1)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/select.go:351 +0x837 fp=0xc00329f7e0 sp=0xc00329f6a8 pc=0x558cc5b62d37
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/ollama/ollama/runner/ollamarunner.(*Server).completion(0xc000361d40, {0x558cc6e7ccd8, 0xc0001c4540}, 0xc0004d8280)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         github.com/ollama/ollama/runner/ollamarunner/runner.go:677 +0xb05 fp=0xc00329fac0 sp=0xc00329f7e0 pc=0x558cc6039dc5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: github.com/ollama/ollama/runner/ollamarunner.(*Server).completion-fm({0x558cc6e7ccd8?, 0xc0001c4540?}, 0xc00329fb40?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         <autogenerated>:1 +0x36 fp=0xc00329faf0 sp=0xc00329fac0 pc=0x558cc603c936
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net/http.HandlerFunc.ServeHTTP(0xc0003638c0?, {0x558cc6e7ccd8?, 0xc0001c4540?}, 0xc00329fb60?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/http/server.go:2294 +0x29 fp=0xc00329fb18 sp=0xc00329faf0 pc=0x558cc5e82949
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net/http.(*ServeMux).ServeHTTP(0x558cc5b28b05?, {0x558cc6e7ccd8, 0xc0001c4540}, 0xc0004d8280)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/http/server.go:2822 +0x1c4 fp=0xc00329fb68 sp=0xc00329fb18 pc=0x558cc5e84844
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net/http.serverHandler.ServeHTTP({0x558cc6e793b0?}, {0x558cc6e7ccd8?, 0xc0001c4540?}, 0x1?)
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/http/server.go:3301 +0x8e fp=0xc00329fb98 sp=0xc00329fb68 pc=0x558cc5ea22ce
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net/http.(*conn).serve(0xc0000d21b0, {0x558cc6e7edb8, 0xc0002d2210})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/http/server.go:2102 +0x625 fp=0xc00329ffb8 sp=0xc00329fb98 pc=0x558cc5e80e45
+Apr 25 16:16:17 robert-desktop ollama[1890128]: net/http.(*Server).Serve.gowrap3()
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/http/server.go:3454 +0x28 fp=0xc00329ffe0 sp=0xc00329ffb8 pc=0x558cc5e86708
+Apr 25 16:16:17 robert-desktop ollama[1890128]: runtime.goexit({})
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         runtime/asm_amd64.s:1700 +0x1 fp=0xc00329ffe8 sp=0xc00329ffe0 pc=0x558cc5b8bb81
+Apr 25 16:16:17 robert-desktop ollama[1890128]: created by net/http.(*Server).Serve in goroutine 1
+Apr 25 16:16:17 robert-desktop ollama[1890128]:         net/http/server.go:3454 +0x485
+Apr 25 16:16:17 robert-desktop ollama[1890128]: rax    0x0
+Apr 25 16:16:17 robert-desktop ollama[1890128]: rbx    0x1dcc4b
+Apr 25 16:16:17 robert-desktop ollama[1890128]: rcx    0x7f292b6a4ebc
+Apr 25 16:16:17 robert-desktop ollama[1890128]: rdx    0x6
+Apr 25 16:16:17 robert-desktop ollama[1890128]: rdi    0x1dcc41
+Apr 25 16:16:17 robert-desktop ollama[1890128]: rsi    0x1dcc4b
+Apr 25 16:16:17 robert-desktop ollama[1890128]: rbp    0x7f28d77fe6c0
+Apr 25 16:16:17 robert-desktop ollama[1890128]: rsp    0x7f28d77fda50
+Apr 25 16:16:17 robert-desktop ollama[1890128]: r8     0x0
+Apr 25 16:16:17 robert-desktop ollama[1890128]: r9     0x5
+Apr 25 16:16:17 robert-desktop ollama[1890128]: r10    0x8
+Apr 25 16:16:17 robert-desktop ollama[1890128]: r11    0x246
+Apr 25 16:16:17 robert-desktop ollama[1890128]: r12    0x6
+Apr 25 16:16:17 robert-desktop ollama[1890128]: r13    0x333
+Apr 25 16:16:17 robert-desktop ollama[1890128]: r14    0x837
+Apr 25 16:16:17 robert-desktop ollama[1890128]: r15    0x7f28c0002eb0
+Apr 25 16:16:17 robert-desktop ollama[1890128]: rip    0x7f292b6a4ebc
+Apr 25 16:16:17 robert-desktop ollama[1890128]: rflags 0x246
+Apr 25 16:16:17 robert-desktop ollama[1890128]: cs     0x33
+Apr 25 16:16:17 robert-desktop ollama[1890128]: fs     0x0
+Apr 25 16:16:17 robert-desktop ollama[1890128]: gs     0x0
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.261+02:00 level=ERROR source=server.go:449 msg="llama runner terminated" error="exit status 2"
+Apr 25 16:16:17 robert-desktop ollama[1890128]: [GIN] 2025/04/25 - 16:16:17 | 500 |  206.121552ms |       127.0.0.1 | POST     "/api/chat"
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.524+02:00 level=WARN source=ggml.go:152 msg="key not found" key=general.alignment default=32
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.596+02:00 level=WARN source=ggml.go:152 msg="key not found" key=general.alignment default=32
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.669+02:00 level=WARN source=ggml.go:152 msg="key not found" key=general.alignment default=32
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.671+02:00 level=INFO source=server.go:105 msg="system memory" total="31.3 GiB" free="24.8 GiB" free_swap="31.8 GiB"
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.675+02:00 level=INFO source=server.go:138 msg=offload library=cpu layers.requested=-1 layers.model=49 layers.offload=0 layers.split="" memory.available="[24.9 GiB]" memory.gpu_overhead="0 B" memory.required.full="11.2 GiB" memory.required.partial="0 B" memory.required.kv="1.9 GiB" memory.required.allocations="[11.2 GiB]" memory.weights.total="6.8 GiB" memory.weights.repeating="6.0 GiB" memory.weights.nonrepeating="787.5 MiB" memory.graph.full="519.5 MiB" memory.graph.partial="1.3 GiB" projector.weights="795.9 MiB" projector.graph="1.0 GiB"
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.856+02:00 level=WARN source=ggml.go:152 msg="key not found" key=general.alignment default=32
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.865+02:00 level=WARN source=ggml.go:152 msg="key not found" key=tokenizer.ggml.add_eot_token default=false
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.884+02:00 level=WARN source=ggml.go:152 msg="key not found" key=gemma3.attention.layer_norm_rms_epsilon default=9.999999974752427e-07
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.884+02:00 level=WARN source=ggml.go:152 msg="key not found" key=gemma3.rope.local.freq_base default=10000
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.884+02:00 level=WARN source=ggml.go:152 msg="key not found" key=gemma3.rope.global.freq_base default=1e+06
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.884+02:00 level=WARN source=ggml.go:152 msg="key not found" key=gemma3.rope.freq_scale default=1
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.884+02:00 level=WARN source=ggml.go:152 msg="key not found" key=gemma3.mm_tokens_per_image default=256
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.884+02:00 level=INFO source=server.go:405 msg="starting llama server" cmd="/usr/local/bin/ollama runner --ollama-engine --model /usr/share/ollama/.ollama/models/blobs/sha256-e8ad13eff07a78d89926e9e8b882317d082ef5bf9768ad7b50fcdbbcd63748de --ctx-size 8192 --batch-size 512 --threads 8 --no-mmap --parallel 4 --port 43571"
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.885+02:00 level=INFO source=sched.go:451 msg="loaded runners" count=1
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.885+02:00 level=INFO source=server.go:580 msg="waiting for llama runner to start responding"
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.885+02:00 level=INFO source=server.go:614 msg="waiting for server to become available" status="llm server error"
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.904+02:00 level=INFO source=runner.go:866 msg="starting ollama engine"
+Apr 25 16:16:17 robert-desktop ollama[1890128]: time=2025-04-25T16:16:17.905+02:00 level=INFO source=runner.go:929 msg="Server listening on 127.0.0.1:43571"
+Apr 25 16:16:18 robert-desktop ollama[1890128]: time=2025-04-25T16:16:18.089+02:00 level=WARN source=ggml.go:152 msg="key not found" key=general.alignment default=32
+Apr 25 16:16:18 robert-desktop ollama[1890128]: time=2025-04-25T16:16:18.090+02:00 level=WARN source=ggml.go:152 msg="key not found" key=general.name default=""
+Apr 25 16:16:18 robert-desktop ollama[1890128]: time=2025-04-25T16:16:18.090+02:00 level=WARN source=ggml.go:152 msg="key not found" key=general.description default=""
+Apr 25 16:16:18 robert-desktop ollama[1890128]: time=2025-04-25T16:16:18.090+02:00 level=INFO source=ggml.go:72 msg="" architecture=gemma3 file_type=Q4_K_M name="" description="" num_tensors=1065 num_key_values=37
+
+
+```
+
+### Relevant log output
+
+```shell
+
+```
+
+### OS
+
+Linux
+
+### GPU
+
+_No response_
+
+### CPU
+
+AMD
+
+### Ollama version
+
+0.6.6

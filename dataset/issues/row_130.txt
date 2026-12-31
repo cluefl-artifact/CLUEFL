@@ -1,0 +1,109 @@
+[Case 130]
+
+Title: Issue: Ollama 0.12.10 fails on NVIDIA Jetson Thor (Regression from 0.12.9)
+
+Description:
+### What is the issue?
+
+**Bug**: Ollama 0.12.10 fails to run models on NVIDIA Jetson Thor with `500 Internal Server Error`
+
+When attempting to run any model with Ollama 0.12.10 on Jetson Thor, the command fails with:
+```
+Error: 500 Internal Server Error: do load request: Post "http://127.0.0.1:46759/load": EOF
+```
+
+**Expected behavior**: The model should load and run successfully, as it does in version 0.12.9.
+
+**Steps to reproduce**:
+1. Install Ollama 0.12.10 on NVIDIA Jetson Thor using: `curl -fsSL https://ollama.com/install.sh | sh`
+2. Pull any model: `ollama pull gemma3:4b`
+3. Try to run the model: `ollama run gemma3:4b "test"`
+4. Error occurs: `500 Internal Server Error: do load request: Post "http://127.0.0.1:46759/load": EOF`
+
+**Workaround**: Downgrading to version 0.12.9 resolves the issue completely.
+
+
+### Relevant log output
+
+```shell
+jetson@jat04-iso0818:~$ curl -fsSL https://ollama.com/install.sh | sh
+>>> Installing ollama to /usr/local
+[sudo] password for jetson:
+>>> Downloading Linux arm64 bundle
+######################################################################## 100.0%
+WARNING: Unsupported JetPack version detected.  GPU may not be supported
+>>> Creating ollama user...
+>>> Adding ollama user to render group...
+>>> Adding ollama user to video group...
+>>> Adding current user to ollama group...
+>>> Creating ollama systemd service...
+>>> Enabling and starting ollama service...
+Created symlink /etc/systemd/system/default.target.wants/ollama.service → /etc/systemd/system/ollama.service.
+>>> NVIDIA JetPack ready.
+>>> The Ollama API is now available at 127.0.0.1:11434.
+>>> Install complete. Run "ollama" from the command line.
+
+jetson@jat04-iso0818:~$ ollama pull gemma3:4b
+pulling manifest
+pulling aeda25e63ebd: 100% ▕███████████████████████████▏ 3.3 GB
+pulling e0a42594d802: 100% ▕███████████████████████████▏  358 B
+pulling dd084c7d92a3: 100% ▕███████████████████████████▏ 8.4 KB
+pulling 3116c5225075: 100% ▕███████████████████████████▏   77 B
+pulling b6ae5839783f: 100% ▕███████████████████████████▏  489 B
+verifying sha256 digest
+writing manifest
+success
+
+jetson@jat04-iso0818:~$ ollama run gemma3:4b "test"
+Error: 500 Internal Server Error: do load request: Post "http://127.0.0.1:46759/load": EOF
+
+jetson@jat04-iso0818:~$ # Uninstall current version
+sudo systemctl stop ollama
+sudo systemctl disable ollama
+sudo rm -rf /usr/local/bin/ollama /etc/systemd/system/ollama.service
+
+# Install working version 0.12.9
+curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=0.12.9 sh
+Removed "/etc/systemd/system/default.target.wants/ollama.service".
+>>> Cleaning up old version at /usr/local/lib/ollama
+>>> Installing ollama to /usr/local
+>>> Downloading Linux arm64 bundle
+######################################################################## 100.0%
+WARNING: Unsupported JetPack version detected.  GPU may not be supported
+>>> Adding ollama user to render group...
+>>> Adding ollama user to video group...
+>>> Adding current user to ollama group...
+>>> Creating ollama systemd service...
+>>> Enabling and starting ollama service...
+Created symlink /etc/systemd/system/default.target.wants/ollama.service → /etc/systemd/system/ollama.service.
+>>> NVIDIA JetPack ready.
+>>> The Ollama API is now available at 127.0.0.1:11434.
+>>> Install complete. Run "ollama" from the command line.
+
+jetson@jat04-iso0818:~$ ollama run gemma3:4b "test"
+Okay! I see your test.
+
+Is there anything specific you wanted me to do with this "test"? Do you want me to:
+
+*   Respond with a simple acknowledgment? (Like I've done here)
+*   Answer a question?
+*   Try a different task?
+
+Let me know!
+```
+
+### OS
+
+Linux
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Other
+
+### Ollama version
+
+0.12.10

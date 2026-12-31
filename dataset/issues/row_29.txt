@@ -1,0 +1,28 @@
+[Case 29]
+
+Title: Install script on fedora has wrong repo for installing nvidia driver | Installation fails on Fedora 39 (38+)
+
+Description:
+```
+>>> Installing NVIDIA repository...
+Adding repo from: https://developer.download.nvidia.com/compute/cuda/repos/fedora39/x86_64/cuda-fedora39.repo
+Status code: 404 for https://developer.download.nvidia.com/compute/cuda/repos/fedora39/x86_64/cuda-fedora39.repo (IP: 152.195.19.142)
+Error: Configuration of repo failed
+```
+---
+Nvidia hasn't uploaded specific cuda drivers for later versions of fedora here https://developer.download.nvidia.com/compute/cuda/repos/
+
+So, installation fails when trying to install them for 38 and 39.
+
+To fix, you can follow the steps for Fedora 35 and later here https://rpmfusion.org/Howto/CUDA
+
+```sh
+sudo dnf config-manager --add-repo https://developer.download.nvidia.com/compute/cuda/repos/fedora35/x86_64/cuda-fedora35.repo
+sudo dnf clean all
+sudo dnf module disable nvidia-driver
+sudo dnf -y install cuda
+```
+
+And then redo the ollama install.
+
+Everything seems to work afterwards

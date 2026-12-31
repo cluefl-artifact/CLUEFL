@@ -1,0 +1,9 @@
+[Case 40]
+
+Title: Linux installer reports that ollama is listening on 0.0.0.0. It isn't.
+
+Description:
+After successfully installing the binary, the installer script reports:
+```The Ollama API is now available at 0.0.0.0:11434.```
+
+This is incorrect. It's listening on localhost.

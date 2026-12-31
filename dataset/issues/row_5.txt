@@ -1,0 +1,39 @@
+[Case 5]
+
+Title: Failed to build `Dockerfile`: `unknown flag -ldflags -w -s`
+
+Description:
+On an AWS EC2 `g4dn.2xlarge` instance (Ubuntu 22.04.2 LTS) with Ollama [a1b2d95](https://github.com/jmorganca/ollama/tree/a1b2d95f967df6b4f89a6b9ed67263711d59593c), from a fresh `git clone git@github.com:jmorganca/ollama.git`:
+
+```none
+> sudo docker buildx build . --file Dockerfile
+ => => transferring context: 6.93MB                                                                                                                                                                            0.1s
+ => [stage-1 2/4] RUN apt-get update && apt-get install -y ca-certificates                                                                                                                                    42.4s
+ => [stage-1 3/4] RUN groupadd ollama && useradd -m -g ollama ollama                                                                                                                                          37.6s
+ => [stage-0 2/7] WORKDIR /go/src/github.com/jmorganca/ollama                                                                                                                                                 21.9s
+ => [stage-0 3/7] RUN apt-get update && apt-get install -y git build-essential cmake                                                                                                                          10.8s
+ => [stage-0 4/7] ADD https://dl.google.com/go/go1.21.1.linux-amd64.tar.gz /tmp/go1.21.1.tar.gz                                                                                                                0.8s
+ => [stage-0 5/7] RUN mkdir -p /usr/local && tar xz -C /usr/local </tmp/go1.21.1.tar.gz                                                                                                                        3.2s
+ => [stage-0 6/7] COPY . .                                                                                                                                                                                     0.1s
+ => ERROR [stage-0 7/7] RUN /usr/local/go/bin/go generate ./...     && /usr/local/go/bin/go build .                                                                                                            0.4s
+------
+ > [stage-0 7/7] RUN /usr/local/go/bin/go generate ./...     && /usr/local/go/bin/go build .:
+0.361 go: parsing $GOFLAGS: unknown flag -ldflags -w -s
+------
+Dockerfile:14
+--------------------
+  13 |     ENV GOARCH=$TARGETARCH
+  14 | >>> RUN /usr/local/go/bin/go generate ./... \
+  15 | >>>     && /usr/local/go/bin/go build .
+  16 |
+--------------------
+ERROR: failed to solve: process "/bin/sh -c /usr/local/go/bin/go generate ./...     && /usr/local/go/bin/go build ." did not complete successfully: exit code: 1
+```
+
+The error seems to be:
+
+```none
+go: parsing $GOFLAGS: unknown flag -ldflags -w -s
+```
+
+Do you know if I am missing an `apt` package?  Any insight to this error?

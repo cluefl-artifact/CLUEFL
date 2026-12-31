@@ -1,0 +1,10 @@
+[Case 44]
+
+Title: Running on GPU
+
+Description:
+Hello,
+It seems, the response time of llama2:7b is slow on my linux machine. I am not sure if the code 
+is running on Nvidia card.
+
+In a python code, how to ensure that  Ollama models run on GPU?

@@ -1,0 +1,67 @@
+[Case 119]
+
+Title: Ollama 0.9.0: ggml.go fails to check return status of C.ggml_backend_sched_graph_compute_async(c.b.sched, c.graph)
+
+Description:
+### What is the issue?
+
+At line 605 of [ollama](https://github.com/ollama/ollama/tree/main)/[ml](https://github.com/ollama/ollama/tree/main/ml)/[backend](https://github.com/ollama/ollama/tree/main/ml/backend)/[ggml](https://github.com/ollama/ollama/tree/main/ml/backend/ggml)/ggml.go
+(https://github.com/ollama/ollama/blob/main/ml/backend/ggml/ggml.go#L605)
+
+this code:
+
+```
+func (c *Context) Compute(tensors ...ml.Tensor) {
+	C.ggml_backend_sched_graph_compute_async(c.b.sched, c.graph)
+	C.ggml_backend_sched_reset(c.b.sched)
+
+	needSync := true
+	sync := func() {
+		if needSync {
+			C.ggml_backend_sched_synchronize(c.b.sched)
+			needSync = false
+		}
+	}
+
+	for _, t := range tensors {
+		if C.ggml_nbytes(t.(*Tensor).t) > 0 {
+			t.(*Tensor).sync = sync
+		}
+	}
+}
+```
+
+this code seemingly fails to check the return status of C.ggml_backend_sched_graph_compute_async. Thus, if inference calculations fail, ollama keeps going and provides nonsensical answers. 
+
+In the case I've discovered, the calculations fail as follows:
+```
+ggml_metal_graph_compute: command buffer 1 failed with status 5
+error: Internal Error (0000000e:Internal Error)
+panic: GGML status: error (operation failed)
+```
+
+While that error is logged, ollama continues to process the request rather than note some kind of model failure. 
+
+See https://github.com/ollama/ollama/issues/10986 for full background but the tldr is: Ollama seems to fail on (some) vision models (gemma3) when running on (at least) a Apple M2 Max cpu with  Metal acceleration on. Turning off metal acceleration with /set parameter num_gpu 0 allows the computation to complete. 
+
+### Relevant log output
+
+```shell
+
+```
+
+### OS
+
+macOS
+
+### GPU
+
+Apple
+
+### CPU
+
+Apple
+
+### Ollama version
+
+0.9.0

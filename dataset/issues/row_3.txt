@@ -1,0 +1,16 @@
+[Case 3]
+
+Title: Is IPv6 supported?
+
+Description:
+With the Ollama server running:
+
+```bash
+> curl -X POST --header 'Content-Type: application/json' "http://[::1]:11434/api/generate" -d '{
+  "model": "llama2:13b",
+  "prompt": "Your first prompt goes here"
+}'
+curl: (7) Failed to connect to ::1 port 11434 after 5 ms: Couldn't connect to server
+```
+
+I am wondering, is IPv6 supported with Ollama server?

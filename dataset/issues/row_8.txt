@@ -1,0 +1,6 @@
+[Case 8]
+
+Title: GPU allocation on Linux
+
+Description:
+Currently, too much GPU is allocated on Linux when loading a model

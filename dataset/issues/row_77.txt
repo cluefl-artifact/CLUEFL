@@ -1,0 +1,86 @@
+[Case 77]
+
+Title: 404 while installing NVIDIA repository
+
+Description:
+### What is the issue?
+
+```console
+$ curl -fsSL https://ollama.com/install.sh | sh
+>>> Downloading ollama...
+######################################################################## 100.0%#=#=#                                    ######################################################################## 100.0%
+>>> Installing ollama to /usr/local/bin...
+>>> Adding ollama user to render group...
+>>> Adding ollama user to video group...
+>>> Adding current user to ollama group...
+>>> Creating ollama systemd service...
+>>> Enabling and starting ollama service...
+>>> Installing NVIDIA repository...
+curl: (22) The requested URL returned error: 404
+```
+
+### What did you expect to see?
+
+ollama installed and running
+
+### Steps to reproduce
+
+- Create a AWS instance of type `g5g.xlarge`
+- Try to install ollama
+
+### Are there any recent changes that introduced the issue?
+
+_No response_
+
+### OS
+
+Linux
+
+### Architecture
+
+arm64
+
+### Platform
+
+_No response_
+
+### Ollama version
+
+_No response_
+
+### GPU
+
+Nvidia
+
+### GPU info
+
+```console
+$ lspci -d '10de:'
+00:1f.0 3D controller: NVIDIA Corporation TU104GL [T4G] (rev a1)
+```
+
+### CPU
+
+Other
+
+### Other software
+
+```console
+$ lscpu
+Architecture:           aarch64
+  CPU op-mode(s):       32-bit, 64-bit
+  Byte Order:           Little Endian
+CPU(s):                 4
+  On-line CPU(s) list:  0-3
+Vendor ID:              ARM
+  Model name:           Neoverse-N1
+    Model:              1
+    Thread(s) per core: 1
+    Core(s) per socket: 4
+    Socket(s):          1
+    Stepping:           r3p1
+    BogoMIPS:           243.75
+    Flags:              fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimd
+                        dp ssbs
+[...]
+```

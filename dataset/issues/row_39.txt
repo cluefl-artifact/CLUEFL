@@ -1,0 +1,16 @@
+[Case 39]
+
+Title: (windows), HOW TO INSTALL IT on DIFFERENT drives than C????
+
+Description:
+Hello
+I tried installing it by cliking on the window installer
+It started by inserting some ddl files in C ok, but then even the models are inserted there:
+![image](https://github.com/ollama/ollama/assets/145594487/25fd6be6-50f2-4924-87be-f990ef7f3728)
+
+I dont have much space left
+I would like the option to install ollama outside C:/ or at least have the modesl outside that, in another path.
+
+Is that possible?
+
+Thanks

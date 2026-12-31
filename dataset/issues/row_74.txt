@@ -1,0 +1,54 @@
+[Case 74]
+
+Title: Generate actionable error message when a model meets insufficient GPU memory or RAM | Ollama should error with insufficient system memory and VRAM | Error: llama runner process has terminated: error loading model: unable to allocate backend buffer
+
+Description:
+When model is too large for the GPU or RAM of the underlying compute, it would be helpful if Ollama generates a message explicitly calling out that the model is too large for the memory. Currently that is not the case.
+---
+### What is the issue?
+
+Currently, Ollama will allow loading massive models even on small amounts of VRAM and system memory, leading to paging to disk and eventually errors. It should limit the size of models to avoid errors.
+
+### OS
+
+_No response_
+
+### GPU
+
+_No response_
+
+### CPU
+
+_No response_
+
+### Ollama version
+
+_No response_
+---
+### What is the issue?
+
+![image](https://github.com/user-attachments/assets/2e7c53ab-0d05-4873-8e2f-66da9f2c733a)
+
+### Can't load the llama 3.1 405b model.
+
+**Config :** 
+
+- cpu: intel i7-9750H
+- memory: 32768MB RAM
+- disk: 1TB+1TB
+
+### OS
+
+Windows
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.2.8

@@ -1,0 +1,7 @@
+[Case 120]
+
+Title: Official RTX 5090 Support
+
+Description:
+Dear developers, I would like to ask when official support for RTX 5090 will appear? We are planning to purchase them to start working with Ollama. For now, the lack of official support scares us a little.
+Thank you in advance for your answer!

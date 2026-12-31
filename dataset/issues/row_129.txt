@@ -1,0 +1,14 @@
+[Case 129]
+
+Title: Add Void Editor to Ollama Integration Documentation
+
+Description:
+Please add [Void Editor](https://voideditor.com) to Ollama's integration documentation.
+
+<img width="1559" height="626" alt="Image" src="https://github.com/user-attachments/assets/8d10ba74-f668-42ee-b996-6a285c21c81c" />
+
+## About Void Editor:
+
+- The open source AI code editor.
+- Void is an open source Cursor alternative.
+- Write code with the best AI tools, use any model, and retain full control over your data.

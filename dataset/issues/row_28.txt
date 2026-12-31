@@ -1,0 +1,11 @@
+[Case 28]
+
+Title: OLLAMA_ORIGINS=chrome-extension://etc does not work
+
+Description:
+```
+(base) ➜  ~ OLLAMA_ORIGINS=chrome-extension://dofdpnoclkigpakdndmhigfojjecnfln ollama serve
+2023/12/23 15:37:56 images.go:737: total blobs: 85
+2023/12/23 15:37:56 images.go:744: total unused blobs removed: 0
+panic: bad origin: origins must contain '*' or include http://,https://
+```

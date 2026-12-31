@@ -1,0 +1,10 @@
+[Case 14]
+
+Title: Model push is not working
+
+Description:
+I tried many times to push my models to ollama but always I get this error
+```
+retrieving manifest
+Error: max retries exceeded
+```

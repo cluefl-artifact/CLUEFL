@@ -1,0 +1,6 @@
+[Case 36]
+
+Title: `/api/generate` hangs after about 100 requests
+
+Description:
+(No additional issue description was provided in the dataset.)

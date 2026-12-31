@@ -1,0 +1,339 @@
+[Case 125]
+
+Title: Doens't offload any layer into GPU RAM since 0.12.4 (AMD RX 7900 XTX on Windows) | Title: ROCm GPU (RX 7900 XTX) Not Utilized on Windows 11 with iGPU Present - Fallback to CPU
+
+Description:
+### What is the issue?
+
+On Ollama 0.12.3 it works fine, in 0.12.5 and 0.12.4 the AMD GPUs are recognized, but are not used at all and inference runs only on CPU.
+
+### Relevant log output
+
+```shell
+0.12.5 or 0.12.4 log:
+time=2025-10-11T00:03:32.772+02:00 level=INFO source=routes.go:1532 msg="Listening on [::]:11434 (version 0.12.4)"
+time=2025-10-11T00:03:32.773+02:00 level=INFO source=runner.go:80 msg="discovering available GPUs..."
+time=2025-10-11T00:03:35.623+02:00 level=INFO source=types.go:112 msg="inference compute" id=0 library=ROCm compute=gfx1100 name=ROCm1 description="AMD Radeon RX 7900 XTX" libdirs=ollama,rocm driver=60450.10 pci_id=03:00.0 type=discrete total="24.0 GiB" available="23.6 GiB"
+[GIN] 2025/10/11 - 00:03:35 | 200 |            0s |       127.0.0.1 | HEAD     "/"
+[GIN] 2025/10/11 - 00:03:35 | 200 |      38.627ms |       127.0.0.1 | POST     "/api/show"
+time=2025-10-11T00:03:36.242+02:00 level=INFO source=cpu_windows.go:139 msg=packages count=1
+time=2025-10-11T00:03:36.242+02:00 level=INFO source=cpu_windows.go:186 msg="" package=0 cores=8 efficiency=0 threads=16
+time=2025-10-11T00:03:36.242+02:00 level=INFO source=server.go:216 msg="enabling flash attention"
+time=2025-10-11T00:03:36.242+02:00 level=INFO source=server.go:400 msg="starting runner" cmd="C:\\develop\\ollama\\ollama.exe runner --ollama-engine --model C:\\Users\\jack\\.ollama\\models\\blobs\\sha256-1194192cf2a187eb02722edcc3f77b11d21f537048ce04b67ccf8ba78863006a --port 60650"
+time=2025-10-11T00:03:36.242+02:00 level=INFO source=server.go:675 msg="loading model" "model layers"=49 requested=-1
+time=2025-10-11T00:03:36.242+02:00 level=INFO source=cpu_windows.go:139 msg=packages count=1
+time=2025-10-11T00:03:36.242+02:00 level=INFO source=cpu_windows.go:186 msg="" package=0 cores=8 efficiency=0 threads=16
+time=2025-10-11T00:03:36.242+02:00 level=INFO source=server.go:681 msg="system memory" total="61.8 GiB" free="52.3 GiB" free_swap="55.3 GiB"
+time=2025-10-11T00:03:36.242+02:00 level=INFO source=server.go:689 msg="gpu memory" id=0 library=ROCm available="370.0 MiB" free="827.0 MiB" minimum="457.0 MiB" overhead="0 B"
+time=2025-10-11T00:03:36.302+02:00 level=INFO source=runner.go:1299 msg="starting ollama engine"
+time=2025-10-11T00:03:36.304+02:00 level=INFO source=runner.go:1335 msg="Server listening on 127.0.0.1:60650"
+time=2025-10-11T00:03:36.308+02:00 level=INFO source=runner.go:1172 msg=load request="{Operation:fit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:true KvSize:16384 KvCacheType: NumThreads:8 GPULayers:49[ID:0 Layers:49(0..48)] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2025-10-11T00:03:36.326+02:00 level=INFO source=ggml.go:133 msg="" architecture=qwen3moe file_type=Q4_K_M name="Qwen3 Coder 30B A3B Instruct" description="" num_tensors=579 num_key_values=35
+load_backend: loaded CPU backend from C:\develop\ollama\lib\ollama\ggml-cpu-icelake.dll
+ggml_cuda_init: GGML_CUDA_FORCE_MMQ:    no
+ggml_cuda_init: GGML_CUDA_FORCE_CUBLAS: no
+ggml_cuda_init: found 1 ROCm devices:
+  Device 0: AMD Radeon RX 7900 XTX, gfx1100 (0x1100), VMM: no, Wave Size: 32, ID: 0
+load_backend: loaded ROCm backend from C:\develop\ollama\lib\ollama\rocm\ggml-hip.dll
+time=2025-10-11T00:03:36.377+02:00 level=INFO source=ggml.go:104 msg=system CPU.0.SSE3=1 CPU.0.SSSE3=1 CPU.0.AVX=1 CPU.0.AVX2=1 CPU.0.F16C=1 CPU.0.FMA=1 CPU.0.BMI2=1 CPU.0.AVX512=1 CPU.0.AVX512_VBMI=1 CPU.0.AVX512_VNNI=1 CPU.0.LLAMAFILE=1 CPU.1.LLAMAFILE=1 ROCm.0.NO_VMM=1 ROCm.0.NO_PEER_COPY=1 ROCm.0.PEER_MAX_BATCH_SIZE=128 compiler=cgo(clang)
+time=2025-10-11T00:03:37.020+02:00 level=INFO source=runner.go:1172 msg=load request="{Operation:fit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:true KvSize:16384 KvCacheType: NumThreads:8 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2025-10-11T00:03:37.043+02:00 level=INFO source=runner.go:1172 msg=load request="{Operation:alloc LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:true KvSize:16384 KvCacheType: NumThreads:8 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2025-10-11T00:03:37.228+02:00 level=INFO source=runner.go:1172 msg=load request="{Operation:commit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:true KvSize:16384 KvCacheType: NumThreads:8 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2025-10-11T00:03:37.228+02:00 level=INFO source=ggml.go:477 msg="offloading 0 repeating layers to GPU"
+time=2025-10-11T00:03:37.228+02:00 level=INFO source=ggml.go:481 msg="offloading output layer to CPU"
+time=2025-10-11T00:03:37.228+02:00 level=INFO source=ggml.go:488 msg="offloaded 0/49 layers to GPU"
+time=2025-10-11T00:03:37.228+02:00 level=INFO source=device.go:211 msg="model weights" device=CPU size="17.3 GiB"
+time=2025-10-11T00:03:37.228+02:00 level=INFO source=device.go:222 msg="kv cache" device=CPU size="1.5 GiB"
+time=2025-10-11T00:03:37.228+02:00 level=INFO source=device.go:233 msg="compute graph" device=CPU size="84.0 MiB"
+time=2025-10-11T00:03:37.228+02:00 level=INFO source=device.go:238 msg="total memory" size="18.9 GiB"
+time=2025-10-11T00:03:37.228+02:00 level=INFO source=sched.go:481 msg="loaded runners" count=1
+time=2025-10-11T00:03:37.228+02:00 level=INFO source=server.go:1271 msg="waiting for llama runner to start responding"
+
+
+0.12.3 log:
+time=2025-10-11T00:05:19.966+02:00 level=INFO source=routes.go:1528 msg="Listening on [::]:11434 (version 0.12.3)"
+time=2025-10-11T00:05:19.966+02:00 level=INFO source=gpu.go:217 msg="looking for compatible GPUs"
+time=2025-10-11T00:05:19.966+02:00 level=INFO source=gpu_windows.go:167 msg=packages count=1
+time=2025-10-11T00:05:19.966+02:00 level=INFO source=gpu_windows.go:214 msg="" package=0 cores=8 efficiency=0 threads=16
+time=2025-10-11T00:05:20.384+02:00 level=WARN source=amd_windows.go:139 msg="amdgpu is not supported (supported types:[gfx1030 gfx1100 gfx1101 gfx1102 gfx1151 gfx906])" gpu_type=gfx1103 gpu=0 library=C:\develop\ollama\lib\ollama\rocm
+time=2025-10-11T00:05:20.727+02:00 level=INFO source=types.go:131 msg="inference compute" id=0 library=rocm variant="" compute=gfx1100 driver=6.4 name="AMD Radeon RX 7900 XTX" total="24.0 GiB" available="23.8 GiB"
+[GIN] 2025/10/11 - 00:05:20 | 200 |            0s |       127.0.0.1 | HEAD     "/"
+[GIN] 2025/10/11 - 00:05:20 | 200 |     35.5206ms |       127.0.0.1 | POST     "/api/show"
+time=2025-10-11T00:05:21.197+02:00 level=INFO source=sched.go:192 msg="one or more GPUs detected that are unable to accurately report free memory - disabling default concurrency"
+time=2025-10-11T00:05:21.625+02:00 level=INFO source=server.go:399 msg="starting runner" cmd="C:\\develop\\ollama\\ollama.exe runner --ollama-engine --model C:\\Users\\jack\\.ollama\\models\\blobs\\sha256-1194192cf2a187eb02722edcc3f77b11d21f537048ce04b67ccf8ba78863006a --port 60670"
+time=2025-10-11T00:05:21.628+02:00 level=INFO source=server.go:672 msg="loading model" "model layers"=49 requested=-1
+time=2025-10-11T00:05:21.687+02:00 level=INFO source=runner.go:1252 msg="starting ollama engine"
+time=2025-10-11T00:05:21.687+02:00 level=INFO source=runner.go:1287 msg="Server listening on 127.0.0.1:60670"
+time=2025-10-11T00:05:22.007+02:00 level=INFO source=server.go:678 msg="system memory" total="61.8 GiB" free="51.4 GiB" free_swap="54.5 GiB"
+time=2025-10-11T00:05:22.007+02:00 level=INFO source=server.go:686 msg="gpu memory" id=0 available="23.2 GiB" free="23.7 GiB" minimum="457.0 MiB" overhead="0 B"
+time=2025-10-11T00:05:22.008+02:00 level=INFO source=runner.go:1171 msg=load request="{Operation:fit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:false KvSize:16384 KvCacheType: NumThreads:8 GPULayers:49[ID:0 Layers:49(0..48)] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2025-10-11T00:05:22.026+02:00 level=INFO source=ggml.go:131 msg="" architecture=qwen3moe file_type=Q4_K_M name="Qwen3 Coder 30B A3B Instruct" description="" num_tensors=579 num_key_values=35
+ggml_cuda_init: GGML_CUDA_FORCE_MMQ:    no
+ggml_cuda_init: GGML_CUDA_FORCE_CUBLAS: no
+ggml_cuda_init: found 1 ROCm devices:
+  Device 0: AMD Radeon RX 7900 XTX, gfx1100 (0x1100), VMM: no, Wave Size: 32, ID: 0
+load_backend: loaded ROCm backend from C:\develop\ollama\lib\ollama\ggml-hip.dll
+load_backend: loaded CPU backend from C:\develop\ollama\lib\ollama\ggml-cpu-icelake.dll
+time=2025-10-11T00:05:22.213+02:00 level=INFO source=ggml.go:104 msg=system CPU.0.SSE3=1 CPU.0.SSSE3=1 CPU.0.AVX=1 CPU.0.AVX2=1 CPU.0.F16C=1 CPU.0.FMA=1 CPU.0.BMI2=1 CPU.0.AVX512=1 CPU.0.AVX512_VBMI=1 CPU.0.AVX512_VNNI=1 CPU.0.LLAMAFILE=1 CPU.1.LLAMAFILE=1 ROCm.0.NO_VMM=1 ROCm.0.NO_PEER_COPY=1 ROCm.0.PEER_MAX_BATCH_SIZE=128 compiler=cgo(clang)
+time=2025-10-11T00:05:22.607+02:00 level=INFO source=runner.go:1171 msg=load request="{Operation:alloc LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:false KvSize:16384 KvCacheType: NumThreads:8 GPULayers:49[ID:0 Layers:49(0..48)] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2025-10-11T00:05:23.160+02:00 level=INFO source=runner.go:1171 msg=load request="{Operation:commit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:false KvSize:16384 KvCacheType: NumThreads:8 GPULayers:49[ID:0 Layers:49(0..48)] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2025-10-11T00:05:23.160+02:00 level=INFO source=ggml.go:487 msg="offloading 48 repeating layers to GPU"
+time=2025-10-11T00:05:23.160+02:00 level=INFO source=ggml.go:493 msg="offloading output layer to GPU"
+time=2025-10-11T00:05:23.160+02:00 level=INFO source=ggml.go:498 msg="offloaded 49/49 layers to GPU"
+time=2025-10-11T00:05:23.160+02:00 level=INFO source=backend.go:310 msg="model weights" device=ROCm0 size="17.1 GiB"
+time=2025-10-11T00:05:23.160+02:00 level=INFO source=backend.go:315 msg="model weights" device=CPU size="166.9 MiB"
+time=2025-10-11T00:05:23.160+02:00 level=INFO source=backend.go:321 msg="kv cache" device=ROCm0 size="1.5 GiB"
+time=2025-10-11T00:05:23.160+02:00 level=INFO source=backend.go:332 msg="compute graph" device=ROCm0 size="1.1 GiB"
+time=2025-10-11T00:05:23.160+02:00 level=INFO source=backend.go:337 msg="compute graph" device=CPU size="4.0 MiB"
+time=2025-10-11T00:05:23.160+02:00 level=INFO source=backend.go:342 msg="total memory" size="19.8 GiB"
+time=2025-10-11T00:05:23.160+02:00 level=INFO source=sched.go:470 msg="loaded runners" count=1
+time=2025-10-11T00:05:23.160+02:00 level=INFO source=server.go:1251 msg="waiting for llama runner to start responding"
+```
+
+### OS
+
+Windows
+
+### GPU
+
+AMD
+
+### CPU
+
+AMD
+
+### Ollama version
+
+0.12.5
+---
+### What is the issue?
+
+Environment:
+
+OS: Windows 11 Professional (x64) Build 26100.6725
+
+
+CPU: AMD Ryzen 9 7900X3D 12-Core Processor 
+
+
+GPU (Dedicated): AMD Radeon RX 7900 XTX (Navi 31 XTX, 24GB GDDR6) 
+
+
+GPU (Integrated): AMD Radeon Graphics (Raphael, 512MB shared) 
+
+
+RAM: 64 GB DDR5 @ 6000 MHz (EXPO enabled) 
+
+
+
+
+Motherboard: ASUS ROG CROSSHAIR X670E HERO 
+
+Ollama Version: 0.12.6 (as seen in logs)
+
+AMD Driver Version: Adrenalin 25.9.1 (Clean install performed using DDU)
+
+Steps to Reproduce:
+
+Ensure Ollama is installed on a Windows system with both AMD integrated graphics and a dedicated AMD RDNA3 GPU (like RX 7900 XTX).
+
+Open cmd as Administrator.
+
+Stop the background Ollama service: net stop "Ollama Application"
+
+Kill any remaining processes: taskkill /F /IM "ollama.exe" /T
+
+Set environment variables to force dGPU usage and enable debugging. Attempts included various combinations, primarily:
+
+set ROCR_VISIBLE_DEVICES=0
+
+set HIP_VISIBLE_DEVICES=0 (Tried alone and in combination with ROCR_VISIBLE_DEVICES)
+
+set OLLAMA_NUM_GPU=999 (To force loading layers)
+
+set OLLAMA_DEBUG=1
+
+Start the Ollama server in the same admin cmd window: ollama serve
+
+Attempt to load and run any model (e.g., via ollama run ... in another terminal or through an API call). The model used in logs was hf.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF:UD-Q3_K_XL).
+
+Expected Behavior:
+
+Ollama should detect and select the AMD Radeon RX 7900 XTX (identified as id=0 library=ROCm compute=gfx1100 in logs) as the primary inference device.
+
+It should recognize the available VRAM (approx. 21+ GiB available according to initial discovery logs).
+
+When loading a model with OLLAMA_NUM_GPU=999, it should offload all or most model layers to the RX 7900 XTX VRAM (e.g., offloaded 49/49 layers to GPU).
+
+Inference should primarily utilize the dGPU, minimizing CPU usage for heavy computation.
+
+Actual Behavior:
+
+The behavior slightly varied depending on the environment variables used, but consistently resulted in CPU-only operation:
+
+With ROCR_VISIBLE_DEVICES=0 only (or initially):
+
+Logs sometimes showed the correct initial intent (load request="{... GPULayers:49[ID:0 Layers:49(0..48)] ...}").
+
+However, during the VRAM check phase for loading, it reported available layer vram"="0 B" and logged "insufficient VRAM to load any model layers".
+
+It then fell back to CPU (new layout created layers=[]) and loaded 0 layers onto the GPU (offloaded 0/49 layers to GPU).
+
+With HIP_VISIBLE_DEVICES=0 (alone or with ROCR_VISIBLE_DEVICES):
+
+The GPU discovery process during startup failed to select the dGPU.
+
+It immediately selected the CPU (inference compute id=cpu library=cpu).
+
+It entered "low vram mode" (entering low vram mode "total vram"="0 B").
+
+All subsequent model loads targeted the CPU (GPULayers:[]) and resulted in offloaded 0/49 layers to GPU.
+
+In all tested scenarios, the model runs entirely on the CPU, utilizing significant system RAM instead of the dedicated GPU VRAM.
+
+Logs:
+
+Relevant DEBUG log excerpts demonstrating the issue (GPU detection failure / incorrect VRAM reporting / fallback to CPU) can be provided upon request. Key messages include: inference compute id=cpu entering low vram mode "total vram"="0 B" available layer vram"="0 B" insufficient VRAM to load any model layers offloaded 0/XX layers to GPU
+
+Additional Context:
+
+The integrated GPU (AMD Radeon Graphics on the 7900X3D) must remain enabled for other purposes and cannot be disabled in the BIOS/Device Manager as a workaround.
+
+A clean installation of the latest recommended AMD Adrenalin drivers (25.9.1) using DDU was performed, but did not resolve the issue.
+
+The issue seems related to GPU selection or VRAM reporting specifically within Ollama's ROCm integration on Windows when multiple AMD GPUs are present.
+
+### Relevant log output
+
+```shell
+time=2025-10-23T12:41:27.646+02:00 level=INFO source=routes.go:1511 msg="server config" env="map[CUDA_VISIBLE_DEVICES: GGML_VK_VISIBLE_DEVICES: GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES:0 HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: NO_PROXY: OLLAMA_CONTEXT_LENGTH:16000 OLLAMA_DEBUG:DEBUG OLLAMA_FLASH_ATTENTION:false OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://127.0.0.1:11223 OLLAMA_INTEL_GPU:false OLLAMA_KEEP_ALIVE:5m0s OLLAMA_KV_CACHE_TYPE: OLLAMA_LLM_LIBRARY: OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MODELS:C:\\Users\\lukas\\.ollama\\models OLLAMA_MULTIUSER_CACHE:false OLLAMA_NEW_ENGINE:false OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:false OLLAMA_NUM_PARALLEL:1 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_REMOTES:[ollama.com] OLLAMA_SCHED_SPREAD:false ROCR_VISIBLE_DEVICES:0]"
+time=2025-10-23T12:41:27.654+02:00 level=INFO source=images.go:522 msg="total blobs: 4"
+time=2025-10-23T12:41:27.655+02:00 level=INFO source=images.go:529 msg="total unused blobs removed: 0"
+time=2025-10-23T12:41:27.656+02:00 level=INFO source=routes.go:1564 msg="Listening on 127.0.0.1:11223 (version 0.12.6)"
+time=2025-10-23T12:41:27.656+02:00 level=DEBUG source=sched.go:123 msg="starting llm scheduler"
+time=2025-10-23T12:41:27.657+02:00 level=INFO source=runner.go:80 msg="discovering available GPUs..."
+time=2025-10-23T12:41:27.657+02:00 level=DEBUG source=runner.go:448 msg="spawning runner with" OLLAMA_LIBRARY_PATH="[C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama\\rocm]" extra_envs=[]
+time=2025-10-23T12:41:28.241+02:00 level=DEBUG source=runner.go:451 msg="bootstrap discovery took" duration=583.9737ms OLLAMA_LIBRARY_PATH="[C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama\\rocm]" extra_envs=[]
+time=2025-10-23T12:41:28.242+02:00 level=DEBUG source=runner.go:448 msg="spawning runner with" OLLAMA_LIBRARY_PATH="[C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama\\cuda_v12]" extra_envs=[]
+time=2025-10-23T12:41:28.344+02:00 level=DEBUG source=runner.go:451 msg="bootstrap discovery took" duration=102.7464ms OLLAMA_LIBRARY_PATH="[C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama\\cuda_v12]" extra_envs=[]
+time=2025-10-23T12:41:28.345+02:00 level=DEBUG source=runner.go:448 msg="spawning runner with" OLLAMA_LIBRARY_PATH="[C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama\\cuda_v13]" extra_envs=[]
+time=2025-10-23T12:41:28.573+02:00 level=DEBUG source=runner.go:451 msg="bootstrap discovery took" duration=228.2463ms OLLAMA_LIBRARY_PATH="[C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama\\cuda_v13]" extra_envs=[]
+time=2025-10-23T12:41:28.573+02:00 level=DEBUG source=runner.go:118 msg="filtering out unsupported or overlapping GPU library combinations" count=1
+time=2025-10-23T12:41:28.574+02:00 level=DEBUG source=runner.go:130 msg="verifying GPU is supported" library=C:\Users\lukas\AppData\Local\Programs\Ollama\lib\ollama\rocm description="AMD Radeon(TM) Graphics" compute=gfx1036 pci_id=6e:00.0
+time=2025-10-23T12:41:28.574+02:00 level=DEBUG source=runner.go:448 msg="spawning runner with" OLLAMA_LIBRARY_PATH="[C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama\\rocm]" extra_envs="[GGML_CUDA_INIT=1 HIP_VISIBLE_DEVICES=0]"
+time=2025-10-23T12:41:28.739+02:00 level=DEBUG source=runner.go:451 msg="bootstrap discovery took" duration=165.2113ms OLLAMA_LIBRARY_PATH="[C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama\\rocm]" extra_envs="[GGML_CUDA_INIT=1 HIP_VISIBLE_DEVICES=0]"
+time=2025-10-23T12:41:28.739+02:00 level=DEBUG source=runner.go:45 msg="GPU bootstrap discovery took" duration=1.0837682s
+time=2025-10-23T12:41:28.739+02:00 level=INFO source=types.go:129 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="63.1 GiB" available="45.7 GiB"
+time=2025-10-23T12:41:28.739+02:00 level=INFO source=routes.go:1605 msg="entering low vram mode" "total vram"="0 B" threshold="20.0 GiB"
+[GIN] 2025/10/23 - 12:41:33 | 404 |            0s |       127.0.0.1 | GET      "/api/events"
+[GIN] 2025/10/23 - 12:41:39 | 404 |            0s |       127.0.0.1 | GET      "/api/events"
+time=2025-10-23T12:41:40.753+02:00 level=DEBUG source=runner.go:259 msg="refreshing free memory"
+time=2025-10-23T12:41:40.753+02:00 level=DEBUG source=runner.go:45 msg="overall device VRAM discovery took" duration=0s
+time=2025-10-23T12:41:40.753+02:00 level=DEBUG source=sched.go:195 msg="updating default concurrency" OLLAMA_MAX_LOADED_MODELS=3 gpu_count=1
+time=2025-10-23T12:41:40.761+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+time=2025-10-23T12:41:40.761+02:00 level=DEBUG source=sched.go:215 msg="loading first model" model=C:\Users\lukas\.ollama\models\blobs\sha256-69cd7578d77dffc0b17e34bad9ef998d08ae0e20ccceef21bad4e7eb3d8c553b
+time=2025-10-23T12:41:40.793+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+time=2025-10-23T12:41:40.795+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.pooling_type default=0
+time=2025-10-23T12:41:40.795+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.bos_token_id default=0
+time=2025-10-23T12:41:40.796+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.add_eos_token default=false
+time=2025-10-23T12:41:40.796+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.eos_token_ids default="&{size:0 values:[]}"
+time=2025-10-23T12:41:40.796+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.rope.scaling.type default=""
+time=2025-10-23T12:41:40.796+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.rope.scaling.factor default=1
+time=2025-10-23T12:41:40.796+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.rope.scaling.original_context_length default=0
+time=2025-10-23T12:41:40.796+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.norm_top_k_prob default=true
+time=2025-10-23T12:41:40.796+02:00 level=INFO source=cpu_windows.go:139 msg=packages count=1
+time=2025-10-23T12:41:40.796+02:00 level=INFO source=cpu_windows.go:186 msg="" package=0 cores=12 efficiency=0 threads=24
+time=2025-10-23T12:41:40.796+02:00 level=INFO source=server.go:216 msg="enabling flash attention"
+time=2025-10-23T12:41:40.799+02:00 level=INFO source=server.go:400 msg="starting runner" cmd="C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\ollama.exe runner --ollama-engine --model C:\\Users\\lukas\\.ollama\\models\\blobs\\sha256-69cd7578d77dffc0b17e34bad9ef998d08ae0e20ccceef21bad4e7eb3d8c553b --port 56748"
+time=2025-10-23T12:41:40.799+02:00 level=DEBUG source=server.go:401 msg=subprocess HIP_PATH="C:\\Program Files\\AMD\\ROCm\\6.4\\" HIP_PATH_64="C:\\Program Files\\AMD\\ROCm\\6.4\\" HIP_VISIBLE_DEVICES=0 OLLAMA_CONTEXT_LENGTH=16000 OLLAMA_DEBUG=1 OLLAMA_GPU_OVERHEAD=0 OLLAMA_HOST=127.0.0.1:11223 OLLAMA_LOAD_TIMEOUT=5m0s OLLAMA_MAX_LOADED_MODELS=3 OLLAMA_NUM_GPU=999 OLLAMA_NUM_PARALLEL=1 PATH="C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama;C:\\Program Files\\cmder\\vendor\\conemu-maximus5\\ConEmu\\Scripts;C:\\Program Files\\cmder\\vendor\\conemu-maximus5;C:\\Program Files\\cmder\\vendor\\conemu-maximus5\\ConEmu;C:\\WINDOWS\\System32\\AMD;C:\\Python311\\Scripts\\;C:\\Python311\\;C:\\WINDOWS\\system32;C:\\WINDOWS;C:\\WINDOWS\\System32\\Wbem;C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\;C:\\WINDOWS\\System32\\OpenSSH\\;C:\\Program Files\\dotnet\\;C:\\ProgramData\\chocolatey\\bin;C:\\Users\\lukas\\AppData\\Roaming\\nvm;C:\\Program Files\\nodejs;C:\\Users\\lukas\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\lukas\\AppData\\Roaming\\npm;C:\\Program Files\\cmder;C:\\Users\\lukas\\AppData\\Roaming\\nvm;C:\\Program Files\\nodejs;C:\\Users\\lukas\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;c:\\Users\\lukas\\AppData\\Local\\Programs\\cursor\\resources\\app\\bin;c:\\Users\\lukas\\AppData\\Local\\Programs\\cursor\\resources\\app\\bin;C:\\Program Files\\Docker\\Docker\\resources\\bin;C:\\Program Files\\Git\\cmd;C:\\Program Files\\PuTTY\\;C:\\Program Files\\PowerShell\\7\\;C:\\Users\\lukas\\AppData\\Local\\Programs\\cursor\\resources\\app\\bin;C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama;C:\\Users\\lukas\\.lmstudio\\bin;C:\\Users\\lukas\\.dotnet\\tools;C:\\Users\\lukas\\AppData\\Local\\Microsoft\\WinGet\\Packages\\SST.opencode_Microsoft.Winget.Source_8wekyb3d8bbwe;C:\\Users\\lukas\\AppData\\Local\\Microsoft\\WinGet\\Packages\\mostlygeek.llama-swap_Microsoft.Winget.Source_8wekyb3d8bbwe;C:\\Users\\lukas\\AppData\\Local\\Microsoft\\WinGet\\Packages\\ggml.llamacpp_Microsoft.Winget.Source_8wekyb3d8bbwe;C:\\Program Files\\Git\\mingw64\\bin;C:\\Program Files\\Git\\usr\\bin;C:\\Program Files\\cmder\\vendor\\bin;C:\\Users\\lukas\\AppData\\Local\\Programs\\Ollama\\lib\\ollama" ROCR_VISIBLE_DEVICES=0 OLLAMA_LIBRARY_PATH=C:\Users\lukas\AppData\Local\Programs\Ollama\lib\ollama
+time=2025-10-23T12:41:40.806+02:00 level=INFO source=server.go:676 msg="loading model" "model layers"=49 requested=-1
+time=2025-10-23T12:41:40.806+02:00 level=INFO source=cpu_windows.go:139 msg=packages count=1
+time=2025-10-23T12:41:40.806+02:00 level=INFO source=cpu_windows.go:186 msg="" package=0 cores=12 efficiency=0 threads=24
+time=2025-10-23T12:41:40.806+02:00 level=INFO source=server.go:682 msg="system memory" total="63.1 GiB" free="45.7 GiB" free_swap="38.6 GiB"
+time=2025-10-23T12:41:40.840+02:00 level=INFO source=runner.go:1332 msg="starting ollama engine"
+time=2025-10-23T12:41:40.846+02:00 level=INFO source=runner.go:1367 msg="Server listening on 127.0.0.1:56748"
+time=2025-10-23T12:41:40.852+02:00 level=INFO source=runner.go:1205 msg=load request="{Operation:fit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:true KvSize:8192 KvCacheType: NumThreads:12 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2025-10-23T12:41:40.867+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+time=2025-10-23T12:41:40.868+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.description default=""
+time=2025-10-23T12:41:40.868+02:00 level=INFO source=ggml.go:134 msg="" architecture=qwen3moe file_type=Q3_K_M name=Qwen3-Coder-30B-A3B-Instruct description="" num_tensors=579 num_key_values=45
+time=2025-10-23T12:41:40.868+02:00 level=DEBUG source=ggml.go:94 msg="ggml backend load all from path" path=C:\Users\lukas\AppData\Local\Programs\Ollama\lib\ollama
+load_backend: loaded CPU backend from C:\Users\lukas\AppData\Local\Programs\Ollama\lib\ollama\ggml-cpu-icelake.dll
+time=2025-10-23T12:41:40.881+02:00 level=INFO source=ggml.go:104 msg=system CPU.0.SSE3=1 CPU.0.SSSE3=1 CPU.0.AVX=1 CPU.0.AVX2=1 CPU.0.F16C=1 CPU.0.FMA=1 CPU.0.BMI2=1 CPU.0.AVX512=1 CPU.0.AVX512_VBMI=1 CPU.0.AVX512_VNNI=1 CPU.0.LLAMAFILE=1 CPU.1.LLAMAFILE=1 compiler=cgo(clang)
+time=2025-10-23T12:41:40.882+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.pooling_type default=0
+time=2025-10-23T12:41:40.882+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.bos_token_id default=0
+time=2025-10-23T12:41:40.882+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.add_eos_token default=false
+time=2025-10-23T12:41:40.882+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.eos_token_ids default="&{size:0 values:[]}"
+time=2025-10-23T12:41:40.882+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.rope.scaling.type default=""
+time=2025-10-23T12:41:40.882+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.rope.scaling.factor default=1
+time=2025-10-23T12:41:40.882+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.rope.scaling.original_context_length default=0
+time=2025-10-23T12:41:40.882+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.norm_top_k_prob default=true
+time=2025-10-23T12:41:40.886+02:00 level=DEBUG source=ggml.go:837 msg="compute graph" nodes=2982 splits=1
+time=2025-10-23T12:41:40.887+02:00 level=DEBUG source=device.go:211 msg="model weights" device=CPU size="12.9 GiB"
+time=2025-10-23T12:41:40.887+02:00 level=DEBUG source=device.go:222 msg="kv cache" device=CPU size="768.0 MiB"
+time=2025-10-23T12:41:40.887+02:00 level=DEBUG source=device.go:233 msg="compute graph" device=CPU size="84.0 MiB"
+time=2025-10-23T12:41:40.888+02:00 level=DEBUG source=device.go:238 msg="total memory" size="13.7 GiB"
+time=2025-10-23T12:41:40.888+02:00 level=DEBUG source=server.go:721 msg=memory success=true required.InputWeights=175030272 required.CPU.Weights="[273368064 300303360 300303360 297944064 271205376 273368064 271205376 273368064 271205376 271205376 271205376 271205376 271205376 271205376 271205376 271205376 271205376 271205376 271205376 271205376 271205376 297944064 271205376 271205376 271205376 271205376 271205376 271205376 297944064 271205376 271205376 271205376 271205376 273368064 271205376 271205376 271205376 273368064 273368064 271205376 273368064 297944064 297944064 297944064 300106752 300303360 301417472 301417472 255260672]" required.CPU.Cache="[16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 0]" required.CPU.Graph=88080384
+time=2025-10-23T12:41:40.889+02:00 level=DEBUG source=server.go:732 msg="new layout created" layers=[]
+time=2025-10-23T12:41:40.889+02:00 level=INFO source=runner.go:1205 msg=load request="{Operation:alloc LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:true KvSize:8192 KvCacheType: NumThreads:12 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2025-10-23T12:41:40.906+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+time=2025-10-23T12:41:40.909+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.pooling_type default=0
+time=2025-10-23T12:41:40.909+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.bos_token_id default=0
+time=2025-10-23T12:41:40.909+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.add_eos_token default=false
+time=2025-10-23T12:41:40.909+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.eos_token_ids default="&{size:0 values:[]}"
+time=2025-10-23T12:41:40.909+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.rope.scaling.type default=""
+time=2025-10-23T12:41:40.909+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.rope.scaling.factor default=1
+time=2025-10-23T12:41:40.909+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.rope.scaling.original_context_length default=0
+time=2025-10-23T12:41:40.909+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.norm_top_k_prob default=true
+time=2025-10-23T12:41:41.007+02:00 level=DEBUG source=ggml.go:837 msg="compute graph" nodes=2982 splits=1
+time=2025-10-23T12:41:41.007+02:00 level=DEBUG source=device.go:211 msg="model weights" device=CPU size="12.9 GiB"
+time=2025-10-23T12:41:41.008+02:00 level=DEBUG source=device.go:222 msg="kv cache" device=CPU size="768.0 MiB"
+time=2025-10-23T12:41:41.008+02:00 level=DEBUG source=device.go:233 msg="compute graph" device=CPU size="84.0 MiB"
+time=2025-10-23T12:41:41.008+02:00 level=DEBUG source=device.go:238 msg="total memory" size="13.7 GiB"
+time=2025-10-23T12:41:41.008+02:00 level=DEBUG source=server.go:721 msg=memory success=true required.InputWeights=175030272 required.CPU.Weights="[273368064 300303360 300303360 297944064 271205376 273368064 271205376 273368064 271205376 271205376 271205376 271205376 271205376 271205376 271205376 271205376 271205376 271205376 271205376 271205376 271205376 297944064 271205376 271205376 271205376 271205376 271205376 271205376 297944064 271205376 271205376 271205376 271205376 273368064 271205376 271205376 271205376 273368064 273368064 271205376 273368064 297944064 297944064 297944064 300106752 300303360 301417472 301417472 255260672]" required.CPU.Cache="[16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 16777216 0]" required.CPU.Graph=88080384
+time=2025-10-23T12:41:41.008+02:00 level=DEBUG source=server.go:732 msg="new layout created" layers=[]
+time=2025-10-23T12:41:41.009+02:00 level=INFO source=runner.go:1205 msg=load request="{Operation:commit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:true KvSize:8192 KvCacheType: NumThreads:12 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2025-10-23T12:41:41.009+02:00 level=INFO source=ggml.go:480 msg="offloading 0 repeating layers to GPU"
+time=2025-10-23T12:41:41.009+02:00 level=INFO source=ggml.go:484 msg="offloading output layer to CPU"
+time=2025-10-23T12:41:41.009+02:00 level=INFO source=ggml.go:492 msg="offloaded 0/49 layers to GPU"
+time=2025-10-23T12:41:41.010+02:00 level=INFO source=device.go:211 msg="model weights" device=CPU size="12.9 GiB"
+time=2025-10-23T12:41:41.014+02:00 level=INFO source=device.go:222 msg="kv cache" device=CPU size="768.0 MiB"
+time=2025-10-23T12:41:41.015+02:00 level=INFO source=device.go:233 msg="compute graph" device=CPU size="84.0 MiB"
+time=2025-10-23T12:41:41.016+02:00 level=INFO source=device.go:238 msg="total memory" size="13.7 GiB"
+time=2025-10-23T12:41:41.017+02:00 level=INFO source=sched.go:482 msg="loaded runners" count=1
+time=2025-10-23T12:41:41.017+02:00 level=INFO source=server.go:1272 msg="waiting for llama runner to start responding"
+time=2025-10-23T12:41:41.021+02:00 level=INFO source=server.go:1306 msg="waiting for server to become available" status="llm server loading model"
+time=2025-10-23T12:41:41.022+02:00 level=DEBUG source=server.go:1316 msg="model load progress 0.01"
+time=2025-10-23T12:41:41.284+02:00 level=DEBUG source=server.go:1316 msg="model load progress 0.27"
+time=2025-10-23T12:41:41.550+02:00 level=DEBUG source=server.go:1316 msg="model load progress 0.53"
+time=2025-10-23T12:41:41.814+02:00 level=DEBUG source=server.go:1316 msg="model load progress 0.80"
+time=2025-10-23T12:41:42.042+02:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen3moe.pooling_type default=0
+time=2025-10-23T12:41:42.075+02:00 level=INFO source=server.go:1310 msg="llama runner started in 1.28 seconds"
+time=2025-10-23T12:41:42.075+02:00 level=DEBUG source=sched.go:494 msg="finished setting up" runner.name=hf.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF:UD-Q3_K_XL runner.size="13.7 GiB" runner.vram="0 B" runner.parallel=1 runner.pid=36752 runner.model=C:\Users\lukas\.ollama\models\blobs\sha256-69cd7578d77dffc0b17e34bad9ef998d08ae0e20ccceef21bad4e7eb3d8c553b runner.num_ctx=8192
+time=2025-10-23T12:41:42.113+02:00 level=DEBUG source=server.go:1422 msg="completion request" images=0 prompt=6988 format=""
+time=2025-10-23T12:41:42.131+02:00 level=DEBUG source=cache.go:142 msg="loading cache slot" id=0 cache=0 prompt=1771 used=0 remaining=1771
+[GIN] 2025/10/23 - 12:41:49 | 404 |            0s |       127.0.0.1 | GET      "/api/events"
+[GIN] 2025/10/23 - 12:41:58 | 404 |            0s |       127.0.0.1 | GET      "/api/events"
+[GIN] 2025/10/23 - 12:42:10 | 404 |            0s |       127.0.0.1 | GET      "/api/events"
+[GIN] 2025/10/23 - 12:42:16 | 404 |            0s |       127.0.0.1 | GET      "/api/events"
+[GIN] 2025/10/23 - 12:42:30 | 404 |            0s |       127.0.0.1 | GET      "/api/events"
+[GIN] 2025/10/23 - 12:42:38 | 200 |   57.8249144s |       127.0.0.1 | POST     "/api/chat"
+time=2025-10-23T12:42:38.571+02:00 level=DEBUG source=sched.go:502 msg="context for request finished"
+time=2025-10-23T12:42:38.572+02:00 level=DEBUG source=sched.go:294 msg="runner with non-zero duration has gone idle, adding timer" runner.name=hf.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF:UD-Q3_K_XL runner.size="13.7 GiB" runner.vram="0 B" runner.parallel=1 runner.pid=36752 runner.model=C:\Users\lukas\.ollama\models\blobs\sha256-69cd7578d77dffc0b17e34bad9ef998d08ae0e20ccceef21bad4e7eb3d8c553b runner.num_ctx=8192 duration=30m0s
+time=2025-10-23T12:42:38.572+02:00 level=DEBUG source=sched.go:312 msg="after processing request finished event" runner.name=hf.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF:UD-Q3_K_XL runner.size="13.7 GiB" runner.vram="0 B" runner.parallel=1 runner.pid=36752 runner.model=C:\Users\lukas\.ollama\models\blobs\sha256-69cd7578d77dffc0b17e34bad9ef998d08ae0e20ccceef21bad4e7eb3d8c553b runner.num_ctx=8192 refCount=0
+```
+
+### OS
+
+_No response_
+
+### GPU
+
+_No response_
+
+### CPU
+
+_No response_
+
+### Ollama version
+
+_No response_

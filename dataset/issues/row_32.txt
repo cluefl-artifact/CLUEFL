@@ -1,0 +1,76 @@
+[Case 32]
+
+Title: Unable to load dynamic library error when using container
+
+Description:
+# Description
+When trying to run a model using the container, it gives the an error about loading a dynamic library. Ollama is able to list the available models but not run them. The container can see the GPU as `nvidia-smi` gives the expected output.
+
+# Current output
+```cpp
+Error: Unable to load dynamic library: Unable to load dynamic server library: /tmp/ollama946395612/cpu_avx2/libext_server.so: undefined symbol: _ZTVN10__cxxabiv117__c
+```
+
+# Expected output
+To the model to run correctly.
+
+# Steps to reproduce
+1. Run the command `podman run --device nvidia.com/gpu=all --security-opt label=disable --detach --volume .ollama:/root/.ollama -p 11434:11434 --name ollama-20 ollama/ollama:0.1.20`
+2. Run the command ` podman exec -it ollama-20 ollama run llama2`
+3. See error
+
+# System info
+```log
+Nome do host:                              GE76RAIDER
+Nome do sistema operacional:               Microsoft Windows 11 Pro
+Versão do sistema operacional:             10.0.22631 N/A compilação 22631
+Fabricante do sistema operacional:         Microsoft Corporation
+Configuração do SO:                        Estação de trabalho autônoma
+Tipo de compilação do sistema operacional: Multiprocessor Free
+Proprietário registrado:                   otavioasilva@hotmail.com
+Organização registrada:                    N/A
+Identificação do produto:                  00330-80000-00000-AA520
+Data da instalação original:               02/08/2023, 14:30:14
+Tempo de Inicialização do Sistema:         10/01/2024, 12:32:44
+Fabricante do sistema:                     Micro-Star International Co., Ltd.
+Modelo do sistema:                         Raider GE76 12UHS
+Tipo de sistema:                           x64-based PC
+Processador(es):                           1 processador(es) instalado(s).
+                                           [01]: Intel64 Family 6 Model 154 Stepping 3 GenuineIntel ~2900 Mhz
+Versão do BIOS:                            American Megatrends International, LLC. E17K4IMS.20D, 26/06/2023
+Pasta do Windows:                          C:\WINDOWS
+Pasta do sistema:                          C:\WINDOWS\system32
+Inicializar dispositivo:                   \Device\HarddiskVolume1
+Localidade do sistema:                     pt-br;Português (Brasil)
+Localidade de entrada:                     en-us;Inglês (Estados Unidos)
+Fuso horário:                              (UTC-03:00) Brasília
+Memória física total:                      65.237 MB
+Memória física disponível:                 44.469 MB
+Memória Virtual: Tamanho Máximo:           74.965 MB
+Memória Virtual: Disponível:               47.017 MB
+Memória Virtual: Em Uso:                   27.948 MB
+Local(is) de arquivo de paginação:         C:\pagefile.sys
+Domínio:                                   WORKGROUP
+Servidor de Logon:                         \\GE76RAIDER
+Hotfix(es):                                4 hotfix(es) instalado(s).
+                                           [01]: KB5033920
+                                           [02]: KB5027397
+                                           [03]: KB5034123
+                                           [04]: KB5032393
+Placa(s) de Rede:                          3 NIC(s) instalado(s).
+                                           [01]: Killer E3100G 2.5 Gigabit Ethernet Controller
+                                                 Nome da conexão: Ethernet
+                                                 Status:          Mídia desconectada
+                                           [02]: Killer(R) Wi-Fi 6E AX1675i 160MHz Wireless Network Adapter (211NGW)
+                                                 Nome da conexão: Wi-Fi
+                                                 DHCP ativado:    Sim
+                                                 Servidor DHCP:   192.168.1.1
+                                                 Endereço(es) IP
+                                                 [01]: 192.168.1.26
+                                           [03]: TAP-Windows Adapter V9
+                                                 Nome da conexão: TAP-Windows
+                                                 Status:          Mídia desconectada
+Requisitos do Hyper-V:                     Hipervisor detectado. Recursos necessários para o Hyper-V não serão exibidos.
+
+
+```

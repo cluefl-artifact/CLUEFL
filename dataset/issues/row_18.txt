@@ -1,0 +1,20 @@
+[Case 18]
+
+Title: Mac ollama install and run results in template error
+
+Description:
+OS: macOS 14.1.1 (23B81)
+RAM: 32GB
+
+Steps to reproduce:
+1. Download https://ollama.ai/download/Ollama-darwin.zip
+2. Open zip
+3. Move app to Applications
+4. Install model from GUI prompt
+5. Open terminal and run `ollama run llama2`
+
+Observed:
+Error: template: :2:11: executing "" at <.Context>: can't evaluate field Context in type struct { First bool; System string; Prompt string }
+
+Expected:
+No error, working prompt.

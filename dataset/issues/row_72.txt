@@ -1,0 +1,33 @@
+[Case 72]
+
+Title: [Windows 10] Error: llama runner process has terminated: exit status 0xc0000139
+
+Description:
+### What is the issue?
+
+Steps to reproduce:
+1. Install Olama on Windows 10
+2. Run: ollama run llama3:70b (same for llama3 simply)
+3. Wait for the download to finish
+4. Wait for Olama to start
+
+Actual results:
+Error: llama runner process has terminated: exit status 0xc0000139
+ *  Using Dependency Walker I see that a lot of DLCs are missing, example: API-MS-WIN-CORE-APPCOMPAT-L1-1-0.DLL and EXT-MS-ONECORE-APPMODEL-STATEREPOSITORY-CACHE-L1-1-0.DLL
+
+
+### OS
+
+Windows
+
+### GPU
+
+AMD
+
+### CPU
+
+AMD
+
+### Ollama version
+
+0.1.38

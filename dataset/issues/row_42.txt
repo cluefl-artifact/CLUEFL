@@ -1,0 +1,6 @@
+[Case 42]
+
+Title: Add latest tag for docker image with ROCm support
+
+Description:
+Using docker image with ROCm support requires specifying version in the tag, e.g. 0.1.27-rocm. Please add rocm tag that always points to the latest version with ROCm, so that we can upgrade by running docker pull.

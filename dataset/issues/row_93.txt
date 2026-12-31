@@ -1,0 +1,27 @@
+[Case 93]
+
+Title: Outputting the response leaves a bunch of control characters.
+
+Description:
+I get a bunch of control characters.  How can I get a clean output?
+
+_Originally posted by @pongnguy in https://github.com/ollama/ollama/issues/1710#issuecomment-2142294830_
+            
+
+It seems when you run something like: `ollama run granite-code:20b show me a python fuction that does fizzbuzz > out.txt` you end up with a bunch of:
+
+```
+^[[?25l^[[?25hThis^[[?25l^[[?25h function^[[?25l^[[?25h takes^[[?2
+5l^[[?25h a^[[?25l^[[?25h positive^[[?25l^[[?25h integer^[[?25l^[[
+?25h `^[[?25l^[[?25hn^[[?25l^[[?25h`^[[?25l^[[?25h as^[[?25l^[[?25
+h input^[[?25l^[[?25h and^[[?25l^[[?25h prints^[[?25l^[[?25h the^[
+[?25l^[[?25h numbers^[[?25l^[[?25h from^[[?25l^[[?25h ^[[?25l^[[?2
+5h1^[[?25l^[[?25h to^[[?25l^[[?25h `^[[?25l^[[?25hn^[[?25l^[[?25h`
+,^[[?25l^[[?25h replacing^[[?25l^[[?25h multip^[[?25l^[[?25hles^[[
+?25l^[[?25h of^[[?25l^[[?25h ^[[?25l^[[?25h3^[[?25l^[[?25h with^[[
+?25l^[[?25h "^[[?25l^[[?25hF^[[?25l^[[?25hizz^[[?25l^[[?25h",^[[?2
+5l^[[?25h multip^[[?25l^[[?25hles^[[?25l^[[?25h of^[[?25l^[[?25h ^
+[[?25l^[[?25h5^[[?25l^[[?25h with^[[?25l^[[?25h 
+```
+
+Over and over. If you try to do the `--json` output, it's no better. It would be nice to have the simple text output with nothing else.

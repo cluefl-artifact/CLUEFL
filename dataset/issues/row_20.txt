@@ -1,0 +1,8 @@
+[Case 20]
+
+Title: Ctrl+Z while `run` downloads ignored 
+
+Description:
+Please support the ~posix pausing via Ctr+z key combo.
+
+System where observed: Termux Ubuntu, root user `ollama serve& && ollama run meditron`

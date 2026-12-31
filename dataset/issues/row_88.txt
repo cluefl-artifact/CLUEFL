@@ -1,0 +1,70 @@
+[Case 88]
+
+Title: On Windows, launching ollama from the shortcut or executable by clicking causes very slow tokens generation, but launching from commandline is fast
+
+Description:
+### What is the issue?
+
+Since I installed ollama (v0.1.30) on Windows 11 Pro, I run into a peculiar issue. When I launch ollama from the installed shortcut, which launches "ollama app.exe", or when I boot up my OS (which also starts up the same shortcut as configured by the ollama installer), ollama is extremely slow. If I do a "ollama run deepseek-coder", the model startup takes a very long time, several minutes, and when I type any input (eg, Hello), it takes again several minutes to generate each token (instead of 200-500ms/T with the workarounds).
+
+However, I could fix the issue by simply closing the systray icon, and then either:
+* type `ollama serve` in a terminal, but then I need to keep this open and I don't get the ollama systray icon.
+* type `ollama run deepseek-coder` (or any other model), which will then also launch the ollama systray icon, just like launching `ollama app.exe`, but this time it works flawlessly, just like `ollama serve`.
+
+I can confirm I can easily reproduce the bug simply by launching `ollama app.exe` manually, and the bug is not present with `ollama serve` and `ollama run <model>` (once `ollama app.exe` is first closed of course).
+
+I read the logs but I did not find anything particularly telling. I will post a trace soon.
+
+/EDIT: Here are the logs for when I launch `ollama app.exe` and it's slower (I launched `ollama app.exe` from the Windows shortcut then `ollama run deepseek-coder:6.7b-instruct-q8_0` then I type `Hello` as a prompt, then CTRL-C to stop generation that was too long after 2 tokens):
+
+[app.log](https://github.com/ollama/ollama/files/14892997/app.log)
+[server.log](https://github.com/ollama/ollama/files/14892998/server.log)
+
+Here are the logs for when I launch `ollama run deepseek-coder:6.7b-instruct-q8_0` directly when `ollama app.exe` is killed:
+
+[app.log](https://github.com/ollama/ollama/files/14893003/app.log)
+[server.log](https://github.com/ollama/ollama/files/14893002/server.log)
+
+### What did you expect to see?
+
+200-500ms/T generation speed and much faster model initialization, instead of several minutes for each.
+
+### Steps to reproduce
+
+Launch `ollama app.exe` on Windows, this will be much slower than `ollama serve` or `ollama run <model>`.
+
+### Are there any recent changes that introduced the issue?
+
+I don't know, I never used ollama before (since it was not available on Windows until recently).
+
+### OS
+
+Windows
+
+### Architecture
+
+x86
+
+### Platform
+
+_No response_
+
+### Ollama version
+
+0.1.30
+
+### GPU
+
+Nvidia
+
+### GPU info
+
+Nvidia GeForce 3060 Laptop
+
+### CPU
+
+Intel
+
+### Other software
+
+Intel i7-12700h

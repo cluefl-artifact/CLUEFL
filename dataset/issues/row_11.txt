@@ -1,0 +1,35 @@
+[Case 11]
+
+Title: When out of disk space, Ollama still retries to download
+
+Description:
+```
+OLLAMA_HOST=https://redacted:443 ollama pull llama2:13b
+pulling manifest
+pulling 29fdb92e57cf...   5% |█                              | (408 MB/7.4 GB, 99 MB/s) [4s:1m10s]Error: max retries exceeded
+```
+
+```
+OLLAMA_HOST=https://redacted:443 ollama pull llama2:13b
+pulling manifest
+pulling 29fdb92e57cf...   7% |██                             | (527 MB/7.4 GB, 112 MB/s) [4s:1m1s]Error: max retries exceeded
+```
+
+In ollama logs: 
+```
+2023-10-26T04:20:50.961 app[48ed663be33558] ord [info] 2023/10/26 04:20:50 download.go:164: 29fdb92e57cf part 24 attempt 1 failed: write /root/.ollama/models/blobs/sha256:29fdb92e57cf0827ded04ae6461b5931d01fa595843f55d36f5b275a52087dd2-partial: no space left on device, retrying
+
+2023-10-26T04:20:50.969 app[48ed663be33558] ord [info] 2023/10/26 04:20:50 download.go:164: 29fdb92e57cf part 36 attempt 1 failed: write /root/.ollama/models/blobs/sha256:29fdb92e57cf0827ded04ae6461b5931d01fa595843f55d36f5b275a52087dd2-partial: no space left on device, retrying
+
+2023-10-26T04:20:50.975 app[48ed663be33558] ord [info] 2023/10/26 04:20:50 download.go:164: 29fdb92e57cf part 10 attempt 1 failed: write /root/.ollama/models/blobs/sha256:29fdb92e57cf0827ded04ae6461b5931d01fa595843f55d36f5b275a52087dd2-partial: no space left on device, retrying
+
+2023-10-26T04:20:50.975 app[48ed663be33558] ord [info] 2023/10/26 04:20:50 download.go:164: 29fdb92e57cf part 50 attempt 1 failed: write /root/.ollama/models/blobs/sha256:29fdb92e57cf0827ded04ae6461b5931d01fa595843f55d36f5b275a52087dd2-partial: no space left on device, retrying
+
+2023-10-26T04:20:51.070 app[48ed663be33558] ord [info] 2023/10/26 04:20:51 download.go:164: 29fdb92e57cf part 13 attempt 1 failed: write /root/.ollama/models/blobs/sha256:29fdb92e57cf0827ded04ae6461b5931d01fa595843f55d36f5b275a52087dd2-partial: no space left on device, retrying
+
+2023-10-26T04:20:51.115 app[48ed663be33558] ord [info] 2023/10/26 04:20:51 download.go:164: 29fdb92e57cf part 28 attempt 1 failed: write /root/.ollama/models/blobs/sha256:29fdb92e57cf0827ded04ae6461b5931d01fa595843f55d36f5b275a52087dd2-partial: no space left on device, retrying
+
+2023-10-26T04:20:51.185 app[48ed663be33558] ord [info] 2023/10/26 04:20:51 download.go:164: 29fdb92e57cf part 9 attempt 1 failed: write /root/.ollama/models/blobs/sha256:29fdb92e57cf0827ded04ae6461b5931d01fa595843f55d36f5b275a52087dd2-partial: no space left on device, retrying
+
+2023-10-26T04:20:51.207 app[48ed663be33558] ord [info] 2023/10/26 04:20:51 download.go:164: 29fdb92e57cf part 56 attempt 1 failed: write /root/.ollama/models/blobs/sha256:29fdb92e57cf0827ded04ae6461b5931d01fa595843f55d36f5b275a52087dd2-partial: no space left on device, retrying
+```

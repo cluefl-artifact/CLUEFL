@@ -1,0 +1,28 @@
+[Case 50]
+
+Title: "format": "json" in api request causes hang due to repeated tokens
+
+Description:
+When explicitly adding `"format": "json"` to an api request, the request then never seems to run to completion. In the logs I can see that the model is loaded, but apart from CPU usage to the maximum configured, nothing happens until I abort the request.
+
+This hangs:
+```shell
+curl http://localhost:11434/api/generate -d '{ 
+  "model": "mistral:latest",  
+  "prompt": "Say hello.",
+  "stream": false,
+  "format": "json"
+}'
+```
+
+This works just fine:
+```shell
+curl http://localhost:11434/api/generate -d '{ 
+  "model": "mistral:latest",
+  "prompt": "Say hello.",
+  "stream": false
+}'
+```
+The weird thing is, I did got some responses occasionally with `"format": "json"` present, but this example consistently fails.
+
+I use the official Docker container. (Using rootless Podman). CPU only. Tested with 0.1.17, 0.1.18 and 0.1.19, on two different machines, one Intel, one AMD, both Kubuntu 23.10, with same results.

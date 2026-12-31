@@ -1,0 +1,28 @@
+[Case 82]
+
+Title: Intel GPU in Docker container crashes
+
+Description:
+### What is the issue?
+
+with the error `panic: runtime error: invalid memory address or nil pointer dereference`
+
+Docker Compose File: https://bin.minionflo.net/p/E9gFhE.yaml
+
+Log: https://bin.minionflo.net/p/QyrT8Z.txt
+
+### OS
+
+Docker on Linux
+
+### GPU
+
+Intel
+
+### CPU
+
+AMD
+
+### Ollama version
+
+0.3.4

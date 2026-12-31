@@ -1,0 +1,46 @@
+[Case 99]
+
+Title: Installation script breaks in devcontainer with terminal color issue
+
+Description:
+### What is the issue?
+
+This PR https://github.com/ollama/ollama/pull/6693 appears to break installation of ollama in a devcontainer. 
+
+I can reproduce pretty consistently with some minimal configurations:
+
+devcontainer.json
+```json
+{
+	"dockerFile": "Dockerfile"
+}
+```
+
+Dockerfile
+```docker
+FROM mcr.microsoft.com/devcontainers/javascript-node:0-20
+
+# Install Ollama
+RUN curl -fsSL https://ollama.com/install.sh | TERM=xterm sh
+```
+
+I believe this is to do with how `tput` behaves when running in a devcontainer. 
+
+I've found the following fixes the issue:
+`RUN curl -fsSL https://ollama.com/install.sh | TERM=xterm sh`
+
+### OS
+
+Linux
+
+### GPU
+
+Nvidia
+
+### CPU
+
+_No response_
+
+### Ollama version
+
+0.4.2

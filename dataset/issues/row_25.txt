@@ -1,0 +1,19 @@
+[Case 25]
+
+Title: "/set template {{ .Prompt }}" sets the system prompt | Multi-line strings/paste capture `/` commands
+
+Description:
+If the new template is not a multi line string the code will drop into this branch
+https://github.com/jmorganca/ollama/blob/ed195f3562f2470ff7ac5cff8ce4ab93a98fefb8/cmd/cmd.go#L846
+which won't account for `args[1] == "template"`
+This could be solved in a lot of ways like making a delegate which can be passed into a common implementation of /set or you just put a third `if args[1] == "system" {`, which will work but might look a bit lazy considering that this would be the third check in 20 lines, maybe extract `args[1] == "system"` to a variable. There are many ways to solve this, however I sadly don't have the time to fix this myself, hence this is not a pull request
+---
+When pasting in text or providing a multi line string to `ollama run` interactively, lines starting with `/` are captured:
+
+```
+ollama run llama2
+>>> I am pasting this:
+... Fixed issues where message objects in /api/chat would return "images": null in the response
+... /api/chat now always returns a message object, even if content is an empty string
+Unknown command '/api/chat'. Type /? for help
+```

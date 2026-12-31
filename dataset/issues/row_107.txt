@@ -1,0 +1,15 @@
+[Case 107]
+
+Title: CLI display flickers in SSH session on pull
+
+Description:
+When pulling occasionally I see the loading bar flicker during and after download. This can be seen more dramatically on a fast connection.
+
+System details:
+```
+OS: Debian 11
+Terminal: Warp
+Ollama: v0.1.17
+```
+
+https://github.com/jmorganca/ollama/assets/5853428/ec9c2410-f5c0-4a41-a9ef-73bee50b99f2

@@ -1,0 +1,74 @@
+[Case 108]
+
+Title: Intel libggml-cpu-alderlake.so and so on are built on arm64 architecture
+
+Description:
+### What is the issue?
+
+Currently (on v0.5.11) Intel microarchitecture libs are built on arm64 too.
+But this does not seem useful.
+```
+[00:00:07] -- CMAKE_SYSTEM_PROCESSOR: aarch64
+[00:00:07] -- Including CPU backend
+[00:00:07] -- ARM detected
+[00:00:07] -- Performing Test GGML_COMPILER_SUPPORTS_FP16_FORMAT_I3E
+[00:00:07] -- Performing Test GGML_COMPILER_SUPPORTS_FP16_FORMAT_I3E - Failed
+[00:00:07] -- ARM feature FMA enabled
+[00:00:07] -- Adding CPU backend variant ggml-cpu-sandybridge:  
+[00:00:07] -- ARM detected
+[00:00:07] -- ARM feature FMA enabled
+[00:00:07] -- Adding CPU backend variant ggml-cpu-haswell:  
+[00:00:07] -- ARM detected
+[00:00:07] -- ARM feature FMA enabled
+[00:00:07] -- Adding CPU backend variant ggml-cpu-skylakex:  
+[00:00:07] -- ARM detected
+[00:00:07] -- ARM feature FMA enabled
+[00:00:07] -- Adding CPU backend variant ggml-cpu-icelake:  
+[00:00:07] -- ARM detected
+[00:00:07] -- ARM feature FMA enabled
+[00:00:07] -- Adding CPU backend variant ggml-cpu-alderlake:  
+[00:00:07] -- ARM detected
+[00:00:07] -- ARM feature FMA enabled
+[00:00:07] -- Adding CPU backend variant ggml-cpu-sapphirerapids:  
+[00:00:07] -- Looking for a CUDA compiler
+[00:00:07] -- Looking for a CUDA compiler - NOTFOUND
+[00:00:07] -- Looking for a HIP compiler
+[00:00:07] -- Looking for a HIP compiler - NOTFOUND
+[00:00:07] -- Configuring done (1.3s)
+```
+I thought maybe this is my mistake but you build the same way too:
+```
+host-189:~$ wget https://github.com/ollama/ollama/releases/download/v0.5.11/ollama-linux-arm64.tgz
+host-189:~$ less ollama-linux-arm64.tgz
+...
+-rwxr-xr-x runner/runner     594128 2025-02-14 06:57 lib/ollama/libggml-base.so
+-rwxr-xr-x runner/runner     397056 2025-02-14 06:57 lib/ollama/libggml-cpu-alderlake.so
+-rwxr-xr-x runner/runner     397056 2025-02-14 06:57 lib/ollama/libggml-cpu-haswell.so
+-rwxr-xr-x runner/runner     397056 2025-02-14 06:57 lib/ollama/libggml-cpu-icelake.so
+-rwxr-xr-x runner/runner     397056 2025-02-14 06:57 lib/ollama/libggml-cpu-sandybridge.so
+-rwxr-xr-x runner/runner     397056 2025-02-14 06:57 lib/ollama/libggml-cpu-sapphirerapids.so
+-rwxr-xr-x runner/runner     397056 2025-02-14 06:57 lib/ollama/libggml-cpu-skylakex.so
+```
+
+
+### Relevant log output
+
+```shell
+
+```
+
+### OS
+
+Linux
+
+### GPU
+
+Other
+
+### CPU
+
+ARM64
+
+### Ollama version
+
+v0.5.11

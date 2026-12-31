@@ -1,0 +1,6 @@
+[Case 6]
+
+Title: NVIDIA/CUDA support for q8_0 models seems to be disabled
+
+Description:
+When loading a model like `open-orca-platypus2` it works with the `latest` tag, but when trying to run `q8_0` variants the layers don't get offloaded to the GPU properly.

@@ -1,0 +1,85 @@
+[Case 137]
+
+Title: Broken example in api.md
+
+Description:
+### What is the issue?
+
+The CURL example in `api.md` doesn't work because there are two superfluous commas. Additionally, in the messages history, the assistant calls a function named `get_temperature`.
+
+In the tools definition (at the bottom), you are telling the model that the only available tool is named `get_weather`.
+
+The corrected version should be:
+
+```
+curl http://localhost:11434/api/chat -d '{
+  "model": "gpt-oss:120b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "what is the weather in Toronto?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "name": "get_weather",  # <-- RENAMED
+            "arguments": {
+              "city": "Toronto"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "11 degrees celsius",
+      "tool_name": "get_weather" # <-- RENAMED
+    }
+  ],
+  "stream": false,
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_weather", # <-- MATCHES NOW
+        "description": "Get the weather in a given city",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string",
+              "description": "The city to get the weather for"
+            }
+          },
+          "required": ["city"]
+        }
+      }
+    }
+  ]
+}'
+```
+
+### Relevant log output
+
+```shell
+
+```
+
+### OS
+
+macOS
+
+### GPU
+
+Apple
+
+### CPU
+
+Apple
+
+### Ollama version
+
+0.12.10

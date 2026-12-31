@@ -1,0 +1,91 @@
+[Case 51]
+
+Title: Unable to make cors work in docker container
+
+Description:
+### What is the issue?
+
+I have been trying to get cors to work inside a docker container with no luck so far.  Attached is my docker-compose.yaml for starting ollama. I have tried many variations on the OLLAMA_HOST and OLLAMA_ORIGINS env vars to no luck.  Does anyone know the magic combo to make it work?
+
+### What did you expect to see?
+
+hitting it from a browser directly works fine, from code works fine, using Ollama chats https://github.com/drazdra/ollama-chats hosted on another node runs into cors fun:
+
+![image](https://github.com/ollama/ollama/assets/1878953/fea70cec-b52a-441a-b163-d9bf23b6af99)
+
+
+curling on the local box shows anything set as origin is blocked:
+
+```bash
+gman@ai:~/wrk/ai-runtime$ curl -i -H 'Origin:http://10.22.22.1' localhost:11434/
+HTTP/1.1 403 Forbidden
+Date: Wed, 27 Mar 2024 03:20:24 GMT
+Content-Length: 0
+
+gman@ai:~/wrk/ai-runtime$ curl localhost:11434
+Ollama is running
+```
+
+### Steps to reproduce
+
+docker-compose.yaml
+```
+version: '3.6'
+
+services:
+  ollama:
+    container_name: ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    image: ollama/ollama
+      #tty: true
+    restart: unless-stopped
+    environment:
+    - OLLAMA_ORIGINS="*"
+    - OLLAMA_HOST="0.0.0.0:11434"
+    ports:
+      - 11434:11434
+    volumes:
+      - ./ollama:/root/.ollama:cached
+```
+
+### Are there any recent changes that introduced the issue?
+
+_No response_
+
+### OS
+
+Linux
+
+### Architecture
+
+amd64
+
+### Platform
+
+Docker
+
+### Ollama version
+
+0.1.29
+
+### GPU
+
+Nvidia
+
+### GPU info
+
+_No response_
+
+### CPU
+
+AMD
+
+### Other software
+
+_No response_

@@ -1,0 +1,141 @@
+[Case 146]
+
+Title: MLX models fail to load on macOS (Apple Silicon) in Ollama v0.20.4 — dynamic library not found
+
+Description:
+### What is the issue?
+
+**Title:** MLX models fail to load on macOS (Apple Silicon) in Ollama v0.20.4 — dynamic library not found
+
+**Environment**
+
+* Host: Apple Silicon (M4 Max)
+* OS: macOS (latest, Apple Silicon)
+* Ollama version: 0.20.4 (Homebrew)
+* Previous working version: 0.20.3
+* Installation method: Homebrew upgrade (`brew upgrade ollama`)
+* Launch method: `launchctl` (custom LaunchAgent)
+
+**Summary**
+After upgrading from Ollama v0.20.3 to v0.20.4, MLX-based models fail to run with a dynamic library load error. Non-MLX models (e.g., Llama 3.3) continue to function normally.
+
+This appears to be a regression specific to MLX runner initialization or packaging in 0.20.4.
+
+---
+
+**Steps to Reproduce**
+
+1. Install Ollama v0.20.3 via Homebrew
+2. Run an MLX model (e.g., `qwen3.5:35b-a3b-mlx-bf16`) → works
+3. Upgrade to v0.20.4:
+
+   ```bash
+   brew upgrade ollama
+   ```
+4. Restart Ollama service
+5. Run:
+
+   ```bash
+   ollama run qwen3.5:35b-a3b-mlx-bf16 "Reply with exactly: OK"
+   ```
+
+---
+
+**Expected Behavior**
+Model runs normally and returns:
+
+```
+OK
+```
+
+---
+
+**Actual Behavior**
+Fails with:
+
+```
+Error: 500 Internal Server Error: mlx runner failed:
+Error: MLX not available: failed to load MLX dynamic library
+(searched: [/opt/homebrew/Cellar/ollama/0.20.4/bin/lib/ollama
+/opt/homebrew/Cellar/ollama/0.20.4/bin
+/opt/homebrew/var/build/lib/ollama])
+(exit: exit status 1)
+```
+
+---
+
+**Additional Observations**
+
+* Restarting Ollama does not resolve the issue
+* MLX failure is consistent and reproducible
+* Non-MLX models work correctly:
+
+  ```bash
+  ollama run llama3.3:70b "Reply with exactly: OK"
+  ```
+
+  → returns `OK`
+* Rolling back to v0.20.3 fully restores MLX functionality
+* Homebrew uninstall of 0.20.4 removed `mlx` and `mlx-c`, which may be related
+
+---
+
+**Impact**
+
+* All MLX-based models unusable on macOS Apple Silicon
+* Breaks Qwen MLX workflows entirely
+* Forces rollback to 0.20.3
+
+---
+
+**Notes**
+This appears to be either:
+
+* a packaging issue (missing MLX dynamic libraries), or
+* a runtime path resolution issue for MLX components in 0.20.4
+
+---
+
+**Workaround**
+Rollback to v0.20.3 restores full functionality.
+
+---
+
+**Request**
+Please confirm:
+
+* whether MLX packaging changed in 0.20.4
+* whether additional dependencies are now required
+* or if this is an unintended regression
+
+---
+
+Thanks for your work on Ollama—performance on Apple Silicon has been excellent, especially with MLX models.
+
+---
+
+**Reproducibility:** 100%
+**Severity:** High (breaks MLX inference entirely)
+
+
+### Relevant log output
+
+```shell
+
+```
+
+### OS
+
+_No response_
+
+### GPU
+
+_No response_
+
+### CPU
+
+_No response_
+
+### Ollama version
+
+_No response_

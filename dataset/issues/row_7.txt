@@ -1,0 +1,8 @@
+[Case 7]
+
+Title: install script works but first prompt throws error
+
+Description:
+![image](https://github.com/jmorganca/ollama/assets/13507796/70cd4325-f54e-4bdd-9171-fef2a775bf9a)
+
+after testing around i noticed the file should be a json of some sort but i got no clue on the further details

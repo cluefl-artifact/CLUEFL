@@ -1,0 +1,66 @@
+[Case 54]
+
+Title: Experimental LLM Library Override does not appear to work on Windows
+
+Description:
+### What is the issue?
+
+I tried the [Experimental LLM Library Override](https://github.com/ollama/ollama/blob/main/docs/troubleshooting.md#llm-libraries) on Windows via two means:
+
+* Temporary environment variable definition: `SET OLLAMA_LLM_LIBRARY="cpu_avx2" & ollama run deepseek-coder`
+* Permanent environment variable definition in the Windows System dialog.
+
+Both failed, in server.log I get the following error:
+
+`time=2024-04-06T10:11:46.333+02:00 level=INFO source=llm.go:147 msg="Invalid OLLAMA_LLM_LIBRARY \"cpu_avx2\"  - not found"`
+
+And ollama proceeds to use my GPU.
+
+See the full server.log attached:
+
+[server.log](https://github.com/ollama/ollama/files/14892936/server.log)
+
+
+### What did you expect to see?
+
+Ollama should be using cpu_avx2 instead of the GPU.
+
+### Steps to reproduce
+
+_No response_
+
+### Are there any recent changes that introduced the issue?
+
+_No response_
+
+### OS
+
+Windows
+
+### Architecture
+
+x86
+
+### Platform
+
+_No response_
+
+### Ollama version
+
+0.1.30
+
+### GPU
+
+Nvidia
+
+### GPU info
+
+Nvidia GeForce 3060 Laptop
+
+### CPU
+
+Intel
+
+### Other software
+
+Intel i7-12700H

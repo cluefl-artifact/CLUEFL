@@ -1,0 +1,36 @@
+[Case 66]
+
+Title: Ollama not using GPU after OS Reboot
+
+Description:
+### What is the issue?
+
+After installing ollama from ollama.com it is able to use my GPU but after rebooting it no longer is able to find the GPU giving the message: 
+```
+CUDA driver version: 12-5
+time=2024-06-11T11:46:56.544-07:00 level=DEBUG source=gpu.go:148 msg="detected GPUs" library="C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common\\cudart64_30_9.dll" count=1
+time=2024-06-11T11:46:56.545-07:00 level=DEBUG source=cpu_common.go:11 msg="CPU has AVX2"
+[GPU-ffffffff-0000-0000-00c0-000000000000] CUDA totalMem 4294967295
+[GPU-ffffffff-0000-0000-00c0-000000000000] CUDA freeMem 3617587199
+[GPU-ffffffff-0000-0000-00c0-000000000000] Compute Capability 1.0
+time=2024-06-11T11:46:56.635-07:00 level=INFO source=gpu.go:214 msg="[0] CUDA GPU is too old. Compute Capability detected: 1.0"
+time=2024-06-11T11:46:56.636-07:00 level=DEBUG source=amd_windows.go:31 msg="unable to load amdhip64.dll: The specified module could not be found."
+```
+
+
+
+### OS
+
+Windows
+
+### GPU
+
+Nvidia
+
+### CPU
+
+AMD
+
+### Ollama version
+
+0.1.42

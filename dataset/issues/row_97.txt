@@ -1,0 +1,50 @@
+[Case 97]
+
+Title: libggml linked to wrong cuda version
+
+Description:
+### What is the issue?
+
+Hi,
+
+I just upgraded to ollama 0.4.0 and loading a model fail with the following error:
+
+```
+/tmp/ollama2415219728/runners/cuda_v12/ollama_llama_server: error while loading shared libraries: libcublas.so.11: cannot open shared object file: No such file or directory
+time=2024-11-07T08:55:32.986+01:00 level=ERROR source=sched.go:455 msg="error loading llama server" error="llama runner process has terminated: exit status 127"
+```
+
+It seems that the `libggml_cuda_v12.so` from the binary distribution is linked to cuda 11
+
+```
+$ ldd libggml_cuda_v12.so 
+	linux-vdso.so.1 (0x00007ffd315f8000)
+	libcuda.so.1 => /usr/lib64/libcuda.so.1 (0x00007f7bae400000)
+	libcublas.so.11 => not found
+	libcudart.so.11.0 => not found
+	libcublasLt.so.11 => not found
+	librt.so.1 => /lib64/librt.so.1 (0x00007f7bf9b83000)
+	libpthread.so.0 => /lib64/libpthread.so.0 (0x00007f7bf9b7c000)
+	libdl.so.2 => /lib64/libdl.so.2 (0x00007f7bf9b77000)
+	libstdc++.so.6 => /usr/lib/gcc/x86_64-pc-linux-gnu/13/libstdc++.so.6 (0x00007f7bae000000)
+	libm.so.6 => /lib64/libm.so.6 (0x00007f7bae322000)
+	libgcc_s.so.1 => /usr/lib/gcc/x86_64-pc-linux-gnu/13/libgcc_s.so.1 (0x00007f7bf9b52000)
+	libc.so.6 => /lib64/libc.so.6 (0x00007f7bade1d000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f7bf9ba9000)
+```
+
+### OS
+
+Linux
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.4.0

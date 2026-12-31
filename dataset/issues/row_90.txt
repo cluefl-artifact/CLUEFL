@@ -1,0 +1,47 @@
+[Case 90]
+
+Title: ollama was built for Mac OS X 12 instead of 11
+
+Description:
+### What is the issue?
+
+In the website it is stated: Requires macOS 11 Big Sur or later.
+
+I'm using version 11.7.10, it installs fine and when it is launched through command like, it is requiring  Mac OS X 12.0
+
+Cannot get version
+```
+% ollama --version
+dyld: Symbol not found: __ZTTNSt3__114basic_ifstreamIcNS_11char_traitsIcEEEE
+  Referenced from: /usr/local/bin/ollama (which was built for Mac OS X 12.0)
+  Expected in: /usr/lib/libc++.1.dylib
+ in /usr/local/bin/ollama
+zsh: abort      ollama --version
+```
+I had to get info from the downloaded package, so it is 0.3.13
+
+Cannot run a model
+```
+% ollama run llama3  
+dyld: Symbol not found: __ZTTNSt3__114basic_ifstreamIcNS_11char_traitsIcEEEE
+  Referenced from: /usr/local/bin/ollama (which was built for Mac OS X 12.0)
+  Expected in: /usr/lib/libc++.1.dylib
+ in /usr/local/bin/ollama
+zsh: abort      ollama run llama3
+```
+
+### OS
+
+macOS
+
+### GPU
+
+Intel
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.3.13

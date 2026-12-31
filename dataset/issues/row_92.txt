@@ -1,0 +1,26 @@
+[Case 92]
+
+Title: No unicode output on windows when redirecting stdout
+
+Description:
+### What is the issue?
+
+On windows I can't output unicode symbols into a txt file, the console looks fine but when I do something like 
+
+```ollama run llama3 "Cuéntame una historia" > test.txt```
+
+### OS
+
+Windows
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.1.32

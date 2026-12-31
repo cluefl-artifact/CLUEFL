@@ -1,0 +1,472 @@
+[Case 126]
+
+Title: ollama 0.12.4+ on GPU-less Windows machines gets wedged loading models | ollama hanging | Ollama suddenly became unresponsive, reinstall did not help
+
+Description:
+### What is the issue?
+
+I initially thought this was a quirk of my Windows VM, but other Discord users are experiencing what looks like the same issue ([#1](https://discord.com/channels/1128867683291627614/1211804431340019753/threads/1427267551804788736), [#2](https://discord.com/channels/1128867683291627614/1429024489462566975)).
+
+server 0.12.3, client: `ollama run qwen2.5:0.5b hello`:
+```
+time=2025-10-20T01:58:48.722+01:00 level=INFO source=routes.go:1475 msg="server config" env="map[CUDA_VISIBLE_DEVICES: GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES: HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: NO_PROXY: OLLAMA_CONTEXT_LENGTH:4096 OLLAMA_DEBUG:DEBUG-4 OLLAMA_FLASH_ATTENTION:false OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://127.0.0.1:11434 OLLAMA_INTEL_GPU:false OLLAMA_KEEP_ALIVE:5m0s OLLAMA_KV_CACHE_TYPE: OLLAMA_LLM_LIBRARY: OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MODELS:C:\\Users\\bill\\.ollama\\models OLLAMA_MULTIUSER_CACHE:false OLLAMA_NEW_ENGINE:true OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:false OLLAMA_NUM_PARALLEL:1 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_REMOTES:[ollama.com] OLLAMA_SCHED_SPREAD:false ROCR_VISIBLE_DEVICES:]"
+time=2025-10-20T01:58:48.734+01:00 level=INFO source=images.go:518 msg="total blobs: 20"
+time=2025-10-20T01:58:48.739+01:00 level=INFO source=images.go:525 msg="total unused blobs removed: 0"
+time=2025-10-20T01:58:48.744+01:00 level=INFO source=routes.go:1528 msg="Listening on 127.0.0.1:11434 (version 0.12.3)"
+time=2025-10-20T01:58:48.744+01:00 level=DEBUG source=sched.go:121 msg="starting llm scheduler"
+time=2025-10-20T01:58:48.744+01:00 level=INFO source=gpu.go:217 msg="looking for compatible GPUs"
+time=2025-10-20T01:58:48.744+01:00 level=INFO source=gpu_windows.go:167 msg=packages count=1
+time=2025-10-20T01:58:48.744+01:00 level=INFO source=gpu_windows.go:214 msg="" package=0 cores=1 efficiency=0 threads=1
+time=2025-10-20T01:58:48.744+01:00 level=DEBUG source=gpu.go:98 msg="searching for GPU discovery libraries for NVIDIA"
+time=2025-10-20T01:58:48.745+01:00 level=DEBUG source=gpu.go:520 msg="Searching for GPU library" name=nvml.dll
+time=2025-10-20T01:58:48.745+01:00 level=DEBUG source=gpu.go:544 msg="gpu library search" globs="[C:\\Users\\bill\\tmp\\ollama-0.12.3\\lib\\ollama\\nvml.dll C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\bin\\nvml.dll C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\libnvvp\\nvml.dll C:\\WINDOWS\\system32\\nvml.dll C:\\WINDOWS\\nvml.dll C:\\WINDOWS\\System32\\Wbem\\nvml.dll C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\nvml.dll C:\\WINDOWS\\System32\\OpenSSH\\nvml.dll C:\\Program Files\\Go\\bin\\nvml.dll C:\\Program Files\\CMake\\bin\\nvml.dll C:\\Program Files\\TDM-GCC-64\\bin\\nvml.dll C:\\Program Files\\Git\\cmd\\nvml.dll C:\\Program Files\\Neovim\\bin\\nvml.dll C:\\Program Files (x86)\\Windows Kits\\10\\Windows Performance Toolkit\\nvml.dll C:\\Program Files\\NVIDIA Corporation\\Nsight Compute 2025.1.0\\nvml.dll C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common\\nvml.dll C:\\Users\\bill\\AppData\\Local\\Microsoft\\WindowsApps\\nvml.dll C:\\Users\\bill\\go\\bin\\nvml.dll c:\\program files\\vim\\vim91\\nvml.dll C:\\Users\\bill\\tmp\\nvml.dll C:\\Users\\bill\\AppData\\Local\\Programs\\Ollama\\nvml.dll c:\\Windows\\System32\\nvml.dll]"
+time=2025-10-20T01:58:48.746+01:00 level=DEBUG source=gpu.go:548 msg="skipping PhysX cuda library path" path="C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common\\nvml.dll"
+time=2025-10-20T01:58:48.748+01:00 level=DEBUG source=gpu.go:577 msg="discovered GPU libraries" paths=[]
+time=2025-10-20T01:58:48.748+01:00 level=DEBUG source=gpu.go:520 msg="Searching for GPU library" name=nvcuda.dll
+time=2025-10-20T01:58:48.748+01:00 level=DEBUG source=gpu.go:544 msg="gpu library search" globs="[C:\\Users\\bill\\tmp\\ollama-0.12.3\\lib\\ollama\\nvcuda.dll C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\bin\\nvcuda.dll C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\libnvvp\\nvcuda.dll C:\\WINDOWS\\system32\\nvcuda.dll C:\\WINDOWS\\nvcuda.dll C:\\WINDOWS\\System32\\Wbem\\nvcuda.dll C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\nvcuda.dll C:\\WINDOWS\\System32\\OpenSSH\\nvcuda.dll C:\\Program Files\\Go\\bin\\nvcuda.dll C:\\Program Files\\CMake\\bin\\nvcuda.dll C:\\Program Files\\TDM-GCC-64\\bin\\nvcuda.dll C:\\Program Files\\Git\\cmd\\nvcuda.dll C:\\Program Files\\Neovim\\bin\\nvcuda.dll C:\\Program Files (x86)\\Windows Kits\\10\\Windows Performance Toolkit\\nvcuda.dll C:\\Program Files\\NVIDIA Corporation\\Nsight Compute 2025.1.0\\nvcuda.dll C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common\\nvcuda.dll C:\\Users\\bill\\AppData\\Local\\Microsoft\\WindowsApps\\nvcuda.dll C:\\Users\\bill\\go\\bin\\nvcuda.dll c:\\program files\\vim\\vim91\\nvcuda.dll C:\\Users\\bill\\tmp\\nvcuda.dll C:\\Users\\bill\\AppData\\Local\\Programs\\Ollama\\nvcuda.dll c:\\windows\\system*\\nvcuda.dll]"
+time=2025-10-20T01:58:48.749+01:00 level=DEBUG source=gpu.go:548 msg="skipping PhysX cuda library path" path="C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common\\nvcuda.dll"
+time=2025-10-20T01:58:48.750+01:00 level=DEBUG source=gpu.go:577 msg="discovered GPU libraries" paths=[]
+time=2025-10-20T01:58:48.751+01:00 level=DEBUG source=gpu.go:520 msg="Searching for GPU library" name=cudart64_*.dll
+time=2025-10-20T01:58:48.751+01:00 level=DEBUG source=gpu.go:544 msg="gpu library search" globs="[C:\\Users\\bill\\tmp\\ollama-0.12.3\\lib\\ollama\\cudart64_*.dll C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\bin\\cudart64_*.dll C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\libnvvp\\cudart64_*.dll C:\\WINDOWS\\system32\\cudart64_*.dll C:\\WINDOWS\\cudart64_*.dll C:\\WINDOWS\\System32\\Wbem\\cudart64_*.dll C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\cudart64_*.dll C:\\WINDOWS\\System32\\OpenSSH\\cudart64_*.dll C:\\Program Files\\Go\\bin\\cudart64_*.dll C:\\Program Files\\CMake\\bin\\cudart64_*.dll C:\\Program Files\\TDM-GCC-64\\bin\\cudart64_*.dll C:\\Program Files\\Git\\cmd\\cudart64_*.dll C:\\Program Files\\Neovim\\bin\\cudart64_*.dll C:\\Program Files (x86)\\Windows Kits\\10\\Windows Performance Toolkit\\cudart64_*.dll C:\\Program Files\\NVIDIA Corporation\\Nsight Compute 2025.1.0\\cudart64_*.dll C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common\\cudart64_*.dll C:\\Users\\bill\\AppData\\Local\\Microsoft\\WindowsApps\\cudart64_*.dll C:\\Users\\bill\\go\\bin\\cudart64_*.dll c:\\program files\\vim\\vim91\\cudart64_*.dll C:\\Users\\bill\\tmp\\cudart64_*.dll C:\\Users\\bill\\AppData\\Local\\Programs\\Ollama\\cudart64_*.dll C:\\Users\\bill\\tmp\\ollama-0.12.3\\lib\\ollama\\cuda_v*\\cudart64_*.dll c:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v*\\bin\\cudart64_*.dll]"
+time=2025-10-20T01:58:48.767+01:00 level=DEBUG source=gpu.go:548 msg="skipping PhysX cuda library path" path="C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common\\cudart64_*.dll"
+time=2025-10-20T01:58:48.770+01:00 level=DEBUG source=gpu.go:577 msg="discovered GPU libraries" paths="[C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\bin\\cudart64_12.dll C:\\Users\\bill\\tmp\\ollama-0.12.3\\lib\\ollama\\cuda_v12\\cudart64_12.dll c:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\bin\\cudart64_12.dll]"
+cudaSetDevice err: 35
+time=2025-10-20T01:58:48.773+01:00 level=DEBUG source=gpu.go:593 msg="Unable to load cudart library C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\bin\\cudart64_12.dll: your nvidia driver is too old or missing.  If you have a CUDA GPU please upgrade to run ollama"
+cudaSetDevice err: 35
+time=2025-10-20T01:58:48.777+01:00 level=DEBUG source=gpu.go:593 msg="Unable to load cudart library C:\\Users\\bill\\tmp\\ollama-0.12.3\\lib\\ollama\\cuda_v12\\cudart64_12.dll: your nvidia driver is too old or missing.  If you have a CUDA GPU please upgrade to run ollama"
+cudaSetDevice err: 35
+time=2025-10-20T01:58:48.781+01:00 level=DEBUG source=gpu.go:593 msg="Unable to load cudart library c:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\bin\\cudart64_12.dll: your nvidia driver is too old or missing.  If you have a CUDA GPU please upgrade to run ollama"
+time=2025-10-20T01:58:48.783+01:00 level=DEBUG source=amd_windows.go:34 msg="unable to load amdhip64_6.dll, please make sure to upgrade to the latest amd driver: The specified module could not be found."
+time=2025-10-20T01:58:48.784+01:00 level=INFO source=gpu.go:396 msg="no compatible GPUs were discovered"
+time=2025-10-20T01:58:48.784+01:00 level=INFO source=types.go:131 msg="inference compute" id=0 library=cpu variant="" compute="" driver=0.0 name="" total="8.0 GiB" available="4.0 GiB"
+time=2025-10-20T01:58:48.784+01:00 level=INFO source=routes.go:1569 msg="entering low vram mode" "total vram"="8.0 GiB" threshold="20.0 GiB"
+[GIN] 2025/10/20 - 01:58:54 | 200 |            0s |       127.0.0.1 | HEAD     "/"
+time=2025-10-20T01:58:54.318+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+[GIN] 2025/10/20 - 01:58:54 | 200 |     76.7432ms |       127.0.0.1 | POST     "/api/show"
+time=2025-10-20T01:58:54.409+01:00 level=DEBUG source=gpu.go:410 msg="updating system memory data" before.total="8.0 GiB" before.free="4.0 GiB" before.free_swap="4.0 GiB" now.total="8.0 GiB" now.free="3.9 GiB" now.free_swap="3.9 GiB"
+time=2025-10-20T01:58:54.410+01:00 level=DEBUG source=sched.go:188 msg="updating default concurrency" OLLAMA_MAX_LOADED_MODELS=3 gpu_count=1
+time=2025-10-20T01:58:54.429+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+time=2025-10-20T01:58:54.431+01:00 level=DEBUG source=sched.go:208 msg="loading first model" model=C:\Users\bill\.ollama\models\blobs\sha256-c5396e06af294bd101b30dce59131a76d2b773e76950acc870eda801d3ab0515
+time=2025-10-20T01:58:54.506+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+time=2025-10-20T01:58:54.508+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen2.pooling_type default=0
+time=2025-10-20T01:58:54.509+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.add_eos_token default=false
+time=2025-10-20T01:58:54.509+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.eos_token_ids default="&{size:0 values:[]}"
+time=2025-10-20T01:58:54.510+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen2.attention.key_length default=0
+time=2025-10-20T01:58:54.510+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen2.rope.dimension_count default=0
+time=2025-10-20T01:58:54.510+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen2.rope.scaling.factor default=1
+time=2025-10-20T01:58:54.512+01:00 level=DEBUG source=gpu.go:410 msg="updating system memory data" before.total="8.0 GiB" before.free="3.9 GiB" before.free_swap="3.9 GiB" now.total="8.0 GiB" now.free="3.9 GiB" now.free_swap="3.9 GiB"
+time=2025-10-20T01:58:54.529+01:00 level=INFO source=server.go:399 msg="starting runner" cmd="C:\\Users\\bill\\tmp\\ollama-0.12.3\\ollama.exe runner --ollama-engine --model C:\\Users\\bill\\.ollama\\models\\blobs\\sha256-c5396e06af294bd101b30dce59131a76d2b773e76950acc870eda801d3ab0515 --port 63918"
+time=2025-10-20T01:58:54.531+01:00 level=DEBUG source=server.go:400 msg=subprocess CUDA_PATH="C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8" CUDA_PATH_V12_8="C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8" OLLAMA_DEBUG=2 OLLAMA_HOSTx=z4070:11434 OLLAMA_LLM_LIBRARY="\"\"" OLLAMA_MAX_LOADED_MODELS=3 OLLAMA_NEWENGINE=1 OLLAMA_NEW_ENGINE=1 PATH="C:\\Users\\bill\\tmp\\ollama-0.12.3\\lib\\ollama;C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\bin;C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\libnvvp;C:\\WINDOWS\\system32;C:\\WINDOWS;C:\\WINDOWS\\System32\\Wbem;C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\;C:\\WINDOWS\\System32\\OpenSSH\\;C:\\Program Files\\Go\\bin;C:\\Program Files\\CMake\\bin;C:\\Program Files\\TDM-GCC-64\\bin;C:\\Program Files\\Git\\cmd;C:\\Program Files\\Neovim\\bin;C:\\Program Files (x86)\\Windows Kits\\10\\Windows Performance Toolkit\\;C:\\Program Files\\NVIDIA Corporation\\Nsight Compute 2025.1.0\\;C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common;C:\\Users\\bill\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\bill\\go\\bin;c:\\program files\\vim\\vim91;;C:\\Users\\bill\\AppData\\Local\\Programs\\Ollama;C:\\Users\\bill\\tmp\\ollama-0.12.3\\lib\\ollama" OLLAMA_LIBRARY_PATH=C:\Users\bill\tmp\ollama-0.12.3\lib\ollama
+time=2025-10-20T01:58:54.542+01:00 level=INFO source=server.go:672 msg="loading model" "model layers"=25 requested=-1
+time=2025-10-20T01:58:54.593+01:00 level=DEBUG source=gpu.go:410 msg="updating system memory data" before.total="8.0 GiB" before.free="3.9 GiB" before.free_swap="3.9 GiB" now.total="8.0 GiB" now.free="3.9 GiB" now.free_swap="3.9 GiB"
+time=2025-10-20T01:58:54.596+01:00 level=INFO source=server.go:678 msg="system memory" total="8.0 GiB" free="3.9 GiB" free_swap="3.9 GiB"
+time=2025-10-20T01:58:54.590+01:00 level=INFO source=runner.go:1252 msg="starting ollama engine"
+time=2025-10-20T01:58:54.592+01:00 level=INFO source=runner.go:1287 msg="Server listening on 127.0.0.1:63918"
+time=2025-10-20T01:58:54.607+01:00 level=INFO source=runner.go:1171 msg=load request="{Operation:fit LoraPath:[] Parallel:1 BatchSize:512 FlashAttention:false KvSize:4096 KvCacheType: NumThreads:1 GPULayers:[] MultiUserCache:false ProjectorPath: MainGPU:0 UseMmap:false}"
+time=2025-10-20T01:58:54.637+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+time=2025-10-20T01:58:54.637+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.description default=""
+time=2025-10-20T01:58:54.637+01:00 level=INFO source=ggml.go:131 msg="" architecture=qwen2 file_type=Q4_K_M name="Qwen2.5 0.5B Instruct" description="" num_tensors=290 num_key_values=35
+time=2025-10-20T01:58:54.637+01:00 level=DEBUG source=ggml.go:94 msg="ggml backend load all from path" path=C:\Users\bill\tmp\ollama-0.12.3\lib\ollama
+load_backend: loaded CPU backend from C:\Users\bill\tmp\ollama-0.12.3\lib\ollama\ggml-cpu-haswell.dll
+time=2025-10-20T01:58:54.671+01:00 level=INFO source=ggml.go:104 msg=system CPU.0.SSE3=1 CPU.0.SSSE3=1 CPU.0.AVX=1 CPU.0.AVX2=1 CPU.0.F16C=1 CPU.0.FMA=1 CPU.0.BMI2=1 CPU.0.LLAMAFILE=1 CPU.1.LLAMAFILE=1 compiler=cgo(clang)
+... tensors loaded, output generated
+```
+0.12.4, client: `ollama run qwen2.5:0.5b hello`:
+```
+time=2025-10-20T02:00:41.124+01:00 level=INFO source=routes.go:1479 msg="server config" env="map[CUDA_VISIBLE_DEVICES: GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES: HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: NO_PROXY: OLLAMA_CONTEXT_LENGTH:4096 OLLAMA_DEBUG:DEBUG-4 OLLAMA_FLASH_ATTENTION:false OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://127.0.0.1:11434 OLLAMA_INTEL_GPU:false OLLAMA_KEEP_ALIVE:5m0s OLLAMA_KV_CACHE_TYPE: OLLAMA_LLM_LIBRARY: OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MODELS:C:\\Users\\bill\\.ollama\\models OLLAMA_MULTIUSER_CACHE:false OLLAMA_NEW_ENGINE:true OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:false OLLAMA_NUM_PARALLEL:1 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_REMOTES:[ollama.com] OLLAMA_SCHED_SPREAD:false ROCR_VISIBLE_DEVICES:]"
+time=2025-10-20T02:00:41.134+01:00 level=INFO source=images.go:522 msg="total blobs: 20"
+time=2025-10-20T02:00:41.142+01:00 level=INFO source=images.go:529 msg="total unused blobs removed: 0"
+time=2025-10-20T02:00:41.145+01:00 level=INFO source=routes.go:1532 msg="Listening on 127.0.0.1:11434 (version 0.12.4)"
+time=2025-10-20T02:00:41.146+01:00 level=DEBUG source=sched.go:122 msg="starting llm scheduler"
+time=2025-10-20T02:00:41.149+01:00 level=INFO source=runner.go:80 msg="discovering available GPUs..."
+time=2025-10-20T02:00:41.149+01:00 level=DEBUG source=runner.go:411 msg="spawing runner with" OLLAMA_LIBRARY_PATH="[C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama\\cuda_v12]" extra_envs=[]
+time=2025-10-20T02:00:41.165+01:00 level=TRACE source=runner.go:491 msg="starting runner for device discovery" env="[=C:=C:\\Users\\bill\\tmp =ExitCode=00000000 ALLUSERSPROFILE=C:\\ProgramData APPDATA=C:\\Users\\bill\\AppData\\Roaming CommonProgramFiles=C:\\Program Files\\Common Files CommonProgramFiles(x86)=C:\\Program Files (x86)\\Common Files CommonProgramW6432=C:\\Program Files\\Common Files COMPUTERNAME=DESKTOP-U51LGBR ComSpec=C:\\WINDOWS\\system32\\cmd.exe CUDA_PATH=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8 CUDA_PATH_V12_8=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8 DriverData=C:\\Windows\\System32\\Drivers\\DriverData GOPATH=C:\\Users\\bill\\go HOME=C:\\Users\\bill HOMEDRIVE=C: HOMEPATH=\\Users\\bill LOCALAPPDATA=C:\\Users\\bill\\AppData\\Local LOGNAME=bill NUMBER_OF_PROCESSORS=1 OLLAMA_DEBUG=2 OLLAMA_HOSTx=z4070:11434 OLLAMA_LLM_LIBRARY=\"\" OLLAMA_NEWENGINE=1 OLLAMA_NEW_ENGINE=1 OneDrive=C:\\Users\\bill\\OneDrive OS=Windows_NT PATH=C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama;C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama;C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama\\cuda_v12;C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\bin;C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\libnvvp;C:\\WINDOWS\\system32;C:\\WINDOWS;C:\\WINDOWS\\System32\\Wbem;C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\;C:\\WINDOWS\\System32\\OpenSSH\\;C:\\Program Files\\Go\\bin;C:\\Program Files\\CMake\\bin;C:\\Program Files\\TDM-GCC-64\\bin;C:\\Program Files\\Git\\cmd;C:\\Program Files\\Neovim\\bin;C:\\Program Files (x86)\\Windows Kits\\10\\Windows Performance Toolkit\\;C:\\Program Files\\NVIDIA Corporation\\Nsight Compute 2025.1.0\\;C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common;C:\\Users\\bill\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\bill\\go\\bin;c:\\program files\\vim\\vim91;;C:\\Users\\bill\\AppData\\Local\\Programs\\Ollama PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC PROCESSOR_ARCHITECTURE=AMD64 PROCESSOR_IDENTIFIER=Intel64 Family 6 Model 158 Stepping 13, GenuineIntel PROCESSOR_LEVEL=6 PROCESSOR_REVISION=9e0d ProgramData=C:\\ProgramData ProgramFiles=C:\\Program Files ProgramFiles(x86)=C:\\Program Files (x86) ProgramW6432=C:\\Program Files PROMPT=bill@DESKTOP-U51LGBR $P$G PSModulePath=C:\\Program Files\\WindowsPowerShell\\Modules;C:\\WINDOWS\\system32\\WindowsPowerShell\\v1.0\\Modules PUBLIC=C:\\Users\\Public SHELL=c:\\windows\\system32\\cmd.exe SSH_CLIENT=10.10.22.186 45704 22 SSH_CONNECTION=10.10.22.186 45704 10.10.210.139 22 SSH_TTY=windows-pty SystemDrive=C: SystemRoot=C:\\WINDOWS TEMP=C:\\Users\\bill\\AppData\\Local\\Temp TERM=xterm-256color TMP=C:\\Users\\bill\\AppData\\Local\\Temp USER=bill USERDOMAIN=WORKGROUP USERNAME=bill USERPROFILE=C:\\Users\\bill windir=C:\\WINDOWS xHTTPS_PROXY=http://proxy-au.lan:8080 OLLAMA_LIBRARY_PATH=C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama;C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama\\cuda_v12]" cmd="C:\\Users\\bill\\tmp\\ollama-0.12.4\\ollama.exe runner --ollama-engine --port 63934"
+time=2025-10-20T02:00:41.216+01:00 level=INFO source=runner.go:1299 msg="starting ollama engine"
+time=2025-10-20T02:00:41.220+01:00 level=INFO source=runner.go:1335 msg="Server listening on 127.0.0.1:63934"
+time=2025-10-20T02:00:41.226+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+time=2025-10-20T02:00:41.227+01:00 level=DEBUG source=gguf.go:578 msg=general.architecture type=string
+time=2025-10-20T02:00:41.227+01:00 level=DEBUG source=gguf.go:578 msg=tokenizer.ggml.model type=string
+time=2025-10-20T02:00:41.228+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+time=2025-10-20T02:00:41.229+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.file_type default=0
+time=2025-10-20T02:00:41.229+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.name default=""
+time=2025-10-20T02:00:41.231+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.description default=""
+time=2025-10-20T02:00:41.231+01:00 level=INFO source=ggml.go:133 msg="" architecture=llama file_type=unknown name="" description="" num_tensors=0 num_key_values=3
+time=2025-10-20T02:00:41.231+01:00 level=DEBUG source=ggml.go:94 msg="ggml backend load all from path" path=C:\Users\bill\tmp\ollama-0.12.4\lib\ollama
+load_backend: loaded CPU backend from C:\Users\bill\tmp\ollama-0.12.4\lib\ollama\ggml-cpu-haswell.dll
+time=2025-10-20T02:00:41.274+01:00 level=DEBUG source=ggml.go:94 msg="ggml backend load all from path" path=C:\Users\bill\tmp\ollama-0.12.4\lib\ollama\cuda_v12
+time=2025-10-20T02:00:41.293+01:00 level=INFO source=ggml.go:104 msg=system CPU.0.SSE3=1 CPU.0.SSSE3=1 CPU.0.AVX=1 CPU.0.AVX2=1 CPU.0.F16C=1 CPU.0.FMA=1 CPU.0.BMI2=1 CPU.0.LLAMAFILE=1 CPU.1.LLAMAFILE=1 compiler=cgo(clang)
+time=2025-10-20T02:00:41.299+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=llama.block_count default=0
+time=2025-10-20T02:00:41.300+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=llama.pooling_type default=0
+time=2025-10-20T02:00:41.300+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=llama.expert_count default=0
+time=2025-10-20T02:00:41.300+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.tokens default="&{size:0 values:[]}"
+time=2025-10-20T02:00:41.300+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.scores default="&{size:0 values:[]}"
+time=2025-10-20T02:00:41.300+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.token_type default="&{size:0 values:[]}"
+time=2025-10-20T02:00:41.301+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.merges default="&{size:0 values:[]}"
+time=2025-10-20T02:00:41.301+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.add_bos_token default=true
+time=2025-10-20T02:00:41.301+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.bos_token_id default=0
+time=2025-10-20T02:00:41.301+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.add_eos_token default=false
+time=2025-10-20T02:00:41.301+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.eos_token_id default=0
+time=2025-10-20T02:00:41.301+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.eos_token_ids default="&{size:0 values:[]}"
+time=2025-10-20T02:00:41.301+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.pre default=""
+time=2025-10-20T02:00:41.302+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=llama.block_count default=0
+time=2025-10-20T02:00:41.302+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=llama.embedding_length default=0
+time=2025-10-20T02:00:41.302+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=llama.attention.head_count default=0
+time=2025-10-20T02:00:41.302+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=llama.attention.head_count_kv default=0
+time=2025-10-20T02:00:41.302+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=llama.attention.key_length default=0
+time=2025-10-20T02:00:41.303+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=llama.rope.dimension_count default=0
+time=2025-10-20T02:00:41.303+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=llama.attention.layer_norm_rms_epsilon default=0
+time=2025-10-20T02:00:41.303+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=llama.rope.freq_base default=100000
+time=2025-10-20T02:00:41.303+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=llama.rope.scaling.factor default=1
+time=2025-10-20T02:00:41.303+01:00 level=DEBUG source=runner.go:1274 msg="dummy model load took" duration=79.0491ms
+time=2025-10-20T02:00:41.303+01:00 level=DEBUG source=runner.go:1279 msg="gathering device infos took" duration=0s
+time=2025-10-20T02:00:41.304+01:00 level=TRACE source=runner.go:510 msg="runner enumerated devices" OLLAMA_LIBRARY_PATH="[C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama\\cuda_v12]" devices=[]
+time=2025-10-20T02:00:41.305+01:00 level=DEBUG source=runner.go:414 msg="bootstrap discovery took" duration=155.8434ms OLLAMA_LIBRARY_PATH="[C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama\\cuda_v12]" extra_envs=[]
+time=2025-10-20T02:00:41.311+01:00 level=DEBUG source=runner.go:411 msg="spawing runner with" OLLAMA_LIBRARY_PATH="[C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama\\cuda_v13]" extra_envs=[]
+time=2025-10-20T02:00:41.312+01:00 level=TRACE source=runner.go:491 msg="starting runner for device discovery" env="[=C:=C:\\Users\\bill\\tmp =ExitCode=00000000 ALLUSERSPROFILE=C:\\ProgramData APPDATA=C:\\Users\\bill\\AppData\\Roaming CommonProgramFiles=C:\\Program Files\\Common Files CommonProgramFiles(x86)=C:\\Program Files (x86)\\Common Files CommonProgramW6432=C:\\Program Files\\Common Files COMPUTERNAME=DESKTOP-U51LGBR ComSpec=C:\\WINDOWS\\system32\\cmd.exe CUDA_PATH=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8 CUDA_PATH_V12_8=C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8 DriverData=C:\\Windows\\System32\\Drivers\\DriverData GOPATH=C:\\Users\\bill\\go HOME=C:\\Users\\bill HOMEDRIVE=C: HOMEPATH=\\Users\\bill LOCALAPPDATA=C:\\Users\\bill\\AppData\\Local LOGNAME=bill NUMBER_OF_PROCESSORS=1 OLLAMA_DEBUG=2 OLLAMA_HOSTx=z4070:11434 OLLAMA_LLM_LIBRARY=\"\" OLLAMA_NEWENGINE=1 OLLAMA_NEW_ENGINE=1 OneDrive=C:\\Users\\bill\\OneDrive OS=Windows_NT PATH=C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama;C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama;C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama\\cuda_v13;C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\bin;C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8\\libnvvp;C:\\WINDOWS\\system32;C:\\WINDOWS;C:\\WINDOWS\\System32\\Wbem;C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\;C:\\WINDOWS\\System32\\OpenSSH\\;C:\\Program Files\\Go\\bin;C:\\Program Files\\CMake\\bin;C:\\Program Files\\TDM-GCC-64\\bin;C:\\Program Files\\Git\\cmd;C:\\Program Files\\Neovim\\bin;C:\\Program Files (x86)\\Windows Kits\\10\\Windows Performance Toolkit\\;C:\\Program Files\\NVIDIA Corporation\\Nsight Compute 2025.1.0\\;C:\\Program Files (x86)\\NVIDIA Corporation\\PhysX\\Common;C:\\Users\\bill\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\bill\\go\\bin;c:\\program files\\vim\\vim91;;C:\\Users\\bill\\AppData\\Local\\Programs\\Ollama PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC PROCESSOR_ARCHITECTURE=AMD64 PROCESSOR_IDENTIFIER=Intel64 Family 6 Model 158 Stepping 13, GenuineIntel PROCESSOR_LEVEL=6 PROCESSOR_REVISION=9e0d ProgramData=C:\\ProgramData ProgramFiles=C:\\Program Files ProgramFiles(x86)=C:\\Program Files (x86) ProgramW6432=C:\\Program Files PROMPT=bill@DESKTOP-U51LGBR $P$G PSModulePath=C:\\Program Files\\WindowsPowerShell\\Modules;C:\\WINDOWS\\system32\\WindowsPowerShell\\v1.0\\Modules PUBLIC=C:\\Users\\Public SHELL=c:\\windows\\system32\\cmd.exe SSH_CLIENT=10.10.22.186 45704 22 SSH_CONNECTION=10.10.22.186 45704 10.10.210.139 22 SSH_TTY=windows-pty SystemDrive=C: SystemRoot=C:\\WINDOWS TEMP=C:\\Users\\bill\\AppData\\Local\\Temp TERM=xterm-256color TMP=C:\\Users\\bill\\AppData\\Local\\Temp USER=bill USERDOMAIN=WORKGROUP USERNAME=bill USERPROFILE=C:\\Users\\bill windir=C:\\WINDOWS xHTTPS_PROXY=http://proxy-au.lan:8080 OLLAMA_LIBRARY_PATH=C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama;C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama\\cuda_v13]" cmd="C:\\Users\\bill\\tmp\\ollama-0.12.4\\ollama.exe runner --ollama-engine --port 63940"
+time=2025-10-20T02:00:41.359+01:00 level=INFO source=runner.go:1299 msg="starting ollama engine"
+time=2025-10-20T02:00:41.363+01:00 level=INFO source=runner.go:1335 msg="Server listening on 127.0.0.1:63940"
+time=2025-10-20T02:00:41.372+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+time=2025-10-20T02:00:41.374+01:00 level=DEBUG source=gguf.go:578 msg=general.architecture type=string
+time=2025-10-20T02:00:41.376+01:00 level=DEBUG source=gguf.go:578 msg=tokenizer.ggml.model type=string
+time=2025-10-20T02:00:41.378+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+time=2025-10-20T02:00:41.379+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.file_type default=0
+time=2025-10-20T02:00:41.379+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.name default=""
+time=2025-10-20T02:00:41.380+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.description default=""
+time=2025-10-20T02:00:41.380+01:00 level=INFO source=ggml.go:133 msg="" architecture=llama file_type=unknown name="" description="" num_tensors=0 num_key_values=3
+time=2025-10-20T02:00:41.380+01:00 level=DEBUG source=ggml.go:94 msg="ggml backend load all from path" path=C:\Users\bill\tmp\ollama-0.12.4\lib\ollama
+load_backend: loaded CPU backend from C:\Users\bill\tmp\ollama-0.12.4\lib\ollama\ggml-cpu-haswell.dll
+time=2025-10-20T02:00:41.423+01:00 level=DEBUG source=ggml.go:94 msg="ggml backend load all from path" path=C:\Users\bill\tmp\ollama-0.12.4\lib\ollama\cuda_v13
+CUDA error: (null)
+  current device: -1, in function ggml_backend_cuda_reg at C:\a\ollama\ollama\ml\backend\ggml\ggml\src\ggml-cuda\ggml-cuda.cu:4150
+  cudaDriverGetVersion(&driverVersion)
+C:\a\ollama\ollama\ml\backend\ggml\ggml\src\ggml-cuda\ggml-cuda.cu:88: CUDA error
+time=2025-10-20T02:00:41.611+01:00 level=TRACE source=runner.go:505 msg="runner exited" OLLAMA_LIBRARY_PATH="[C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama\\cuda_v13]" extra_envs=[] code=3221226505
+time=2025-10-20T02:00:41.612+01:00 level=TRACE source=runner.go:510 msg="runner enumerated devices" OLLAMA_LIBRARY_PATH="[C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama\\cuda_v13]" devices=[]
+time=2025-10-20T02:00:41.613+01:00 level=DEBUG source=runner.go:414 msg="bootstrap discovery took" duration=300.6264ms OLLAMA_LIBRARY_PATH="[C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama C:\\Users\\bill\\tmp\\ollama-0.12.4\\lib\\ollama\\cuda_v13]" extra_envs=[]
+time=2025-10-20T02:00:41.614+01:00 level=DEBUG source=runner.go:117 msg="filtering out unsupported or overlapping GPU library combinations" count=0
+time=2025-10-20T02:00:41.615+01:00 level=TRACE source=runner.go:164 msg="supported GPU library combinations" supported=map[]
+time=2025-10-20T02:00:41.615+01:00 level=DEBUG source=runner.go:45 msg="GPU bootstrap discovery took" duration=468.3728ms
+time=2025-10-20T02:00:41.616+01:00 level=INFO source=types.go:129 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="8.0 GiB" available="3.9 GiB"
+time=2025-10-20T02:00:41.616+01:00 level=INFO source=routes.go:1573 msg="entering low vram mode" "total vram"="0 B" threshold="20.0 GiB"
+[GIN] 2025/10/20 - 02:00:49 | 200 |            0s |       127.0.0.1 | HEAD     "/"
+time=2025-10-20T02:00:49.502+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+[GIN] 2025/10/20 - 02:00:49 | 200 |     68.4827ms |       127.0.0.1 | POST     "/api/show"
+time=2025-10-20T02:00:49.632+01:00 level=DEBUG source=runner.go:250 msg="refreshing free memory"
+time=2025-10-20T02:00:49.635+01:00 level=DEBUG source=runner.go:45 msg="overall device VRAM discovery took" duration=2.4972ms
+time=2025-10-20T02:00:49.636+01:00 level=DEBUG source=sched.go:194 msg="updating default concurrency" OLLAMA_MAX_LOADED_MODELS=3 gpu_count=1
+time=2025-10-20T02:00:49.651+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+time=2025-10-20T02:00:49.653+01:00 level=DEBUG source=sched.go:214 msg="loading first model" model=C:\Users\bill\.ollama\models\blobs\sha256-c5396e06af294bd101b30dce59131a76d2b773e76950acc870eda801d3ab0515
+time=2025-10-20T02:00:49.730+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=general.alignment default=32
+time=2025-10-20T02:00:49.731+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen2.pooling_type default=0
+time=2025-10-20T02:00:49.733+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.add_eos_token default=false
+time=2025-10-20T02:00:49.733+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=tokenizer.ggml.eos_token_ids default="&{size:0 values:[]}"
+time=2025-10-20T02:00:49.734+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen2.attention.key_length default=0
+time=2025-10-20T02:00:49.735+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen2.rope.dimension_count default=0
+time=2025-10-20T02:00:49.735+01:00 level=DEBUG source=ggml.go:276 msg="key with type not found" key=qwen2.rope.scaling.factor default=1
+```
+
+The ollama server prints no more output, even if left running for hours.  The ollama client updates the spinner and makes no progress.
+
+### Relevant log output
+
+```shell
+
+```
+
+### OS
+
+Windows
+
+### GPU
+
+_No response_
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.12.4, 0.12.5, 0.12.6
+---
+### What is the issue?
+
+Ollama is hanging when I send a message and not getting any response. this happens with all models. Any idea how to solve this. Ollama was working fine a month ago. I do not know what happened!!
+
+### Relevant log output
+
+```shell
+
+```
+
+### OS
+
+Windows
+### GPU
+
+Tesla T4
+### CPU
+
+_No response_
+
+### Ollama version
+
+v0.12.5
+---
+### What is the issue?
+
+**What is the issue?**
+
+Hello,
+
+I am running windows 10 VM in Debian 13 host with GPU pass through. I set up CUDA Toolkit and Ollama 2 days ago and everything was working fine. I had multiple models installed including qwen3-vl:30b. The issue started when I decided to download qwen3-vl:30b-a3b-instruct-q4_K_M using `ollama run qwen3-vl:30b-a3b-instruct-q4_K_M`, however by accident I used `ollama run qwen3-vl:30b-a3b-thinking-q4_K_M`, which actually is the same model as  "qwen3-vl:30b" - sha1 matches. After that no matter what I do I cannot get it to work. I am not 100% sure if my actions are related to the issue, just what I noticed. 
+
+When I open Ollama app it gets stuck at the "writing" animation, when I do the same using cli using ollama run it freezes at the new line. Ollama ps shows empty list, I understand, meaning that the model is not loaded.
+
+Example output when I run `ollama run qwen3-4b`:
+    `C:\Users\User>ollama run qwen3:4b`
+    `⠴`
+
+It will freeze like this, I see some CPU and GPU load, but GPU memory stays at almost zero.
+
+I reinstalled Ollama (deleted all the files after uninstall manually) and  reinstalled CUDA Toolkit. Due to the nature of the setup (GPU Passthrough + Looking Glass), I'd rather avoid complete Windows reinstall. 
+
+**OS**
+Windows 10 in VM
+
+**GPU**
+NVIDIA RTX 4060 TI
+
+**CPU**
+AMD
+
+Ollama version
+
+0.12.9
+
+
+
+
+
+### Relevant log output
+
+```shell
+**App.log:**
+time=2025-11-04T07:52:40.889Z level=INFO source=app_windows.go:270 msg="starting Ollama" app=C:\Users\User\AppData\Local\Programs\Ollama version=0.12.9 OS=Windows/10.0.19043
+time=2025-11-04T07:52:40.890Z level=INFO source=app.go:231 msg="initialized tools registry" tool_count=0
+time=2025-11-04T07:52:40.894Z level=INFO source=app.go:246 msg="starting ollama server"
+time=2025-11-04T07:52:41.171Z level=INFO source=app.go:275 msg="starting ui server" port=51753
+time=2025-11-04T07:52:41.805Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/settings http.pattern="GET /api/v1/settings" http.status=200 http.d=0s request_id=1762242761805731900 version=0.12.9
+time=2025-11-04T07:52:41.807Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=498.5µs request_id=1762242761806733000 version=0.12.9
+time=2025-11-04T07:52:41.807Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/chats http.pattern="GET /api/v1/chats" http.status=200 http.d=0s request_id=1762242761807231500 version=0.12.9
+time=2025-11-04T07:52:41.831Z level=WARN source=ui.go:1601 msg="failed to show model details" error="Post \"http://127.0.0.1:11434/api/show\": dial tcp 127.0.0.1:11434: connectex: No connection could be made because the target machine actively refused it." model=qwen3:4b
+time=2025-11-04T07:52:41.831Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/model/qwen3:4b/capabilities http.pattern="GET /api/v1/model/{model}/capabilities" http.status=200 http.d=326.4µs request_id=1762242761831404200 version=0.12.9
+time=2025-11-04T07:52:41.837Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=0s request_id=1762242761837847500 version=0.12.9
+time=2025-11-04T07:52:41.851Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=497.4µs request_id=1762242761850732700 version=0.12.9
+time=2025-11-04T07:52:41.864Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=0s request_id=1762242761864755600 version=0.12.9
+time=2025-11-04T07:52:41.877Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=415.4µs request_id=1762242761877313100 version=0.12.9
+time=2025-11-04T07:52:41.890Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=209.3µs request_id=1762242761890395300 version=0.12.9
+time=2025-11-04T07:52:41.892Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/me http.pattern="GET /api/v1/me" http.status=200 http.d=113.6345ms request_id=1762242761778593200 version=0.12.9
+time=2025-11-04T07:52:41.903Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=499.2µs request_id=1762242761903228400 version=0.12.9
+time=2025-11-04T07:52:41.916Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=139.1µs request_id=1762242761916225900 version=0.12.9
+time=2025-11-04T07:52:41.928Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=139.7µs request_id=1762242761928585800 version=0.12.9
+time=2025-11-04T07:52:41.940Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=0s request_id=1762242761940723400 version=0.12.9
+time=2025-11-04T07:52:41.954Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=335µs request_id=1762242761954222500 version=0.12.9
+time=2025-11-04T07:52:41.968Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=499.6µs request_id=1762242761967721800 version=0.12.9
+time=2025-11-04T07:52:41.982Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=498.9µs request_id=1762242761981721800 version=0.12.9
+time=2025-11-04T07:52:41.994Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=0s request_id=1762242761994719600 version=0.12.9
+time=2025-11-04T07:52:42.334Z level=ERROR source=ui.go:1618 msg="failed to get inference compute" error="timeout scanning server log for inference compute details"
+time=2025-11-04T07:52:42.334Z level=ERROR source=ui.go:168 msg=site.serveHTTP error="failed to get inference compute: timeout scanning server log for inference compute details" http.method=GET http.path=/api/v1/inference-compute http.pattern="GET /api/v1/inference-compute" http.status=500 http.d=528.4653ms request_id=1762242761805731900 version=0.12.9
+time=2025-11-04T07:52:43.841Z level=ERROR source=ui.go:1618 msg="failed to get inference compute" error="timeout scanning server log for inference compute details"
+time=2025-11-04T07:52:43.841Z level=ERROR source=ui.go:168 msg=site.serveHTTP error="failed to get inference compute: timeout scanning server log for inference compute details" http.method=GET http.path=/api/v1/inference-compute http.pattern="GET /api/v1/inference-compute" http.status=500 http.d=502.453ms request_id=1762242763339151000 version=0.12.9
+time=2025-11-04T07:52:44.173Z level=INFO source=updater.go:252 msg="beginning update checker" interval=1h0m0s
+time=2025-11-04T07:52:44.874Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=2.8663136s request_id=1762242762008219900 version=0.12.9
+time=2025-11-04T07:52:44.899Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=3.0929845s request_id=1762242761805731900 version=0.12.9
+time=2025-11-04T07:52:44.986Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/model/qwen3:4b/capabilities http.pattern="GET /api/v1/model/{model}/capabilities" http.status=200 http.d=2.1465903s request_id=1762242762839948100 version=0.12.9
+time=2025-11-04T07:52:45.100Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=POST http.path=/api/v1/model/upstream http.pattern="POST /api/v1/model/upstream" http.status=200 http.d=196.3387ms request_id=1762242764903683900 version=0.12.9
+time=2025-11-04T07:52:45.859Z level=INFO source=server.go:343 msg=Matched "inference compute"="{Library:CUDA Variant: Compute:8.9 Driver:13.0 Name:CUDA0 VRAM:16.0 GiB}"
+time=2025-11-04T07:52:45.859Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/inference-compute http.pattern="GET /api/v1/inference-compute" http.status=200 http.d=13.0829ms request_id=1762242765846136400 version=0.12.9
+time=2025-11-04T07:52:59.339Z level=INFO source=app_windows.go:270 msg="starting Ollama" app=C:\Users\User\AppData\Local\Programs\Ollama version=0.12.9 OS=Windows/10.0.19043
+time=2025-11-04T07:52:59.342Z level=INFO source=eventloop.go:329 msg="sent focus request to existing instance"
+time=2025-11-04T07:52:59.342Z level=INFO source=app_windows.go:79 msg="existing instance found, exiting"
+time=2025-11-04T07:53:02.866Z level=INFO source=app_windows.go:270 msg="starting Ollama" app=C:\Users\User\AppData\Local\Programs\Ollama version=0.12.9 OS=Windows/10.0.19043
+time=2025-11-04T07:53:03.058Z level=INFO source=eventloop.go:329 msg="sent focus request to existing instance"
+time=2025-11-04T07:53:03.058Z level=INFO source=app_windows.go:79 msg="existing instance found, exiting"
+time=2025-11-04T07:53:03.375Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/settings http.pattern="GET /api/v1/settings" http.status=200 http.d=148.8µs request_id=1762242783375185400 version=0.12.9
+time=2025-11-04T07:53:03.376Z level=INFO source=server.go:343 msg=Matched "inference compute"="{Library:CUDA Variant: Compute:8.9 Driver:13.0 Name:CUDA0 VRAM:16.0 GiB}"
+time=2025-11-04T07:53:03.376Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/inference-compute http.pattern="GET /api/v1/inference-compute" http.status=200 http.d=0s request_id=1762242783376834300 version=0.12.9
+time=2025-11-04T07:53:03.377Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=503.5µs request_id=1762242783376834300 version=0.12.9
+time=2025-11-04T07:53:03.377Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/chats http.pattern="GET /api/v1/chats" http.status=200 http.d=496.2µs request_id=1762242783377337800 version=0.12.9
+time=2025-11-04T07:53:03.378Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=2.5002ms request_id=1762242783376333000 version=0.12.9
+time=2025-11-04T07:53:03.448Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/model/qwen3:4b/capabilities http.pattern="GET /api/v1/model/{model}/capabilities" http.status=200 http.d=44.9987ms request_id=1762242783403330300 version=0.12.9
+time=2025-11-04T07:53:03.761Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/me http.pattern="GET /api/v1/me" http.status=200 http.d=415.6881ms request_id=1762242783345619600 version=0.12.9
+time=2025-11-04T07:53:03.908Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=POST http.path=/api/v1/model/upstream http.pattern="POST /api/v1/model/upstream" http.status=200 http.d=505.539ms request_id=1762242783402830800 version=0.12.9
+time=2025-11-04T07:53:07.025Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/chats http.pattern="GET /api/v1/chats" http.status=200 http.d=498µs request_id=1762242787024596900 version=0.12.9
+time=2025-11-04T07:53:07.035Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/settings http.pattern="GET /api/v1/settings" http.status=200 http.d=0s request_id=1762242787035097700 version=0.12.9
+time=2025-11-04T07:53:07.038Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=2.4991ms request_id=1762242787035596200 version=0.12.9
+time=2025-11-04T07:53:37.064Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=1.2205ms request_id=1762242817063647200 version=0.12.9
+time=2025-11-04T07:54:07.081Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=1.8894ms request_id=1762242847079696800 version=0.12.9
+time=2025-11-04T07:54:37.097Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=1.5039ms request_id=1762242877095746800 version=0.12.9
+time=2025-11-04T07:55:07.108Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=1.4987ms request_id=1762242907107297600 version=0.12.9
+time=2025-11-04T07:55:37.112Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=848.1µs request_id=1762242937111999200 version=0.12.9
+time=2025-11-04T07:56:07.121Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=1.5062ms request_id=1762242967119897100 version=0.12.9
+time=2025-11-04T07:56:37.130Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=1.5708ms request_id=1762242997128444800 version=0.12.9
+time=2025-11-04T07:57:07.138Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=1.3395ms request_id=1762243027137492600 version=0.12.9
+time=2025-11-04T07:57:37.145Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=1.0001ms request_id=1762243057144539300 version=0.12.9
+time=2025-11-04T07:58:07.157Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=1.5011ms request_id=1762243087155586700 version=0.12.9
+time=2025-11-04T07:58:37.163Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=675.2µs request_id=1762243117162962600 version=0.12.9
+time=2025-11-04T07:59:07.169Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=999.2µs request_id=1762243147168179400 version=0.12.9
+time=2025-11-04T07:59:37.179Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=999µs request_id=1762243177178225200 version=0.12.9
+time=2025-11-04T08:00:06.820Z level=ERROR source=ui.go:1179 msg="chat stream error" error="Post \"http://127.0.0.1:11434/api/chat\": context canceled"
+time=2025-11-04T08:00:06.820Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=POST http.path=/api/v1/chat/new http.pattern="POST /api/v1/chat/{id}" http.status=200 http.d=6m59.8000615s request_id=1762242787020233200 version=0.12.9
+time=2025-11-04T08:00:16.016Z level=INFO source=app_windows.go:270 msg="starting Ollama" app=C:\Users\User\AppData\Local\Programs\Ollama version=0.12.9 OS=Windows/10.0.19043
+time=2025-11-04T08:00:16.238Z level=INFO source=eventloop.go:329 msg="sent focus request to existing instance"
+time=2025-11-04T08:00:16.238Z level=INFO source=app_windows.go:79 msg="existing instance found, exiting"
+time=2025-11-04T08:00:16.571Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/settings http.pattern="GET /api/v1/settings" http.status=200 http.d=500.4µs request_id=1762243216570659100 version=0.12.9
+time=2025-11-04T08:00:16.573Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/chats http.pattern="GET /api/v1/chats" http.status=200 http.d=78.2µs request_id=1762243216573081100 version=0.12.9
+time=2025-11-04T08:00:16.576Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=6.0012ms request_id=1762243216570159700 version=0.12.9
+time=2025-11-04T08:00:16.576Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/health http.pattern="GET /api/v1/health" http.status=200 http.d=3.9996ms request_id=1762243216572161300 version=0.12.9
+time=2025-11-04T08:00:16.594Z level=INFO source=server.go:343 msg=Matched "inference compute"="{Library:CUDA Variant: Compute:8.9 Driver:13.0 Name:CUDA0 VRAM:16.0 GiB}"
+time=2025-11-04T08:00:16.594Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/inference-compute http.pattern="GET /api/v1/inference-compute" http.status=200 http.d=23.4993ms request_id=1762243216571159500 version=0.12.9
+time=2025-11-04T08:00:16.646Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/model/qwen3:4b/capabilities http.pattern="GET /api/v1/model/{model}/capabilities" http.status=200 http.d=53.4994ms request_id=1762243216592657900 version=0.12.9
+time=2025-11-04T08:00:16.784Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/me http.pattern="GET /api/v1/me" http.status=200 http.d=243.7951ms request_id=1762243216540382800 version=0.12.9
+time=2025-11-04T08:00:16.865Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=POST http.path=/api/v1/model/upstream http.pattern="POST /api/v1/model/upstream" http.status=200 http.d=272.8287ms request_id=1762243216592657900 version=0.12.9
+time=2025-11-04T08:00:19.478Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/chats http.pattern="GET /api/v1/chats" http.status=200 http.d=500µs request_id=1762243219478468900 version=0.12.9
+time=2025-11-04T08:00:19.486Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/settings http.pattern="GET /api/v1/settings" http.status=200 http.d=0s request_id=1762243219486623800 version=0.12.9
+time=2025-11-04T08:00:19.500Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=13.9069ms request_id=1762243219486623800 version=0.12.9
+time=2025-11-04T08:00:49.506Z level=INFO source=ui.go:168 msg=site.serveHTTP http.method=GET http.path=/api/v1/models http.pattern="GET /api/v1/models" http.status=200 http.d=1.3714ms request_id=1762243249505513500 version=0.12.9
+
+**Server.log**
+time=2025-11-04T07:52:41.998Z level=INFO source=routes.go:1524 msg="server config" env="map[CUDA_VISIBLE_DEVICES: GGML_VK_VISIBLE_DEVICES: GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES: HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: NO_PROXY: OLLAMA_CONTEXT_LENGTH:4096 OLLAMA_DEBUG:INFO OLLAMA_FLASH_ATTENTION:false OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://127.0.0.1:11434 OLLAMA_INTEL_GPU:false OLLAMA_KEEP_ALIVE:5m0s OLLAMA_KV_CACHE_TYPE: OLLAMA_LLM_LIBRARY: OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MODELS:C:\\Users\\User\\.ollama\\models OLLAMA_MULTIUSER_CACHE:false OLLAMA_NEW_ENGINE:false OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:false OLLAMA_NUM_PARALLEL:1 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_REMOTES:[ollama.com] OLLAMA_SCHED_SPREAD:false ROCR_VISIBLE_DEVICES:]"
+time=2025-11-04T07:52:42.008Z level=INFO source=images.go:522 msg="total blobs: 5"
+time=2025-11-04T07:52:42.008Z level=INFO source=images.go:529 msg="total unused blobs removed: 0"
+time=2025-11-04T07:52:42.009Z level=INFO source=routes.go:1577 msg="Listening on 127.0.0.1:11434 (version 0.12.9)"
+time=2025-11-04T07:52:42.010Z level=INFO source=runner.go:76 msg="discovering available GPUs..."
+time=2025-11-04T07:52:42.015Z level=INFO source=server.go:400 msg="starting runner" cmd="C:\\Users\\User\\AppData\\Local\\Programs\\Ollama\\ollama.exe runner --ollama-engine --port 51799"
+time=2025-11-04T07:52:44.164Z level=INFO source=server.go:400 msg="starting runner" cmd="C:\\Users\\User\\AppData\\Local\\Programs\\Ollama\\ollama.exe runner --ollama-engine --port 51806"
+time=2025-11-04T07:52:44.471Z level=INFO source=server.go:400 msg="starting runner" cmd="C:\\Users\\User\\AppData\\Local\\Programs\\Ollama\\ollama.exe runner --ollama-engine --port 51812"
+time=2025-11-04T07:52:44.695Z level=INFO source=server.go:400 msg="starting runner" cmd="C:\\Users\\User\\AppData\\Local\\Programs\\Ollama\\ollama.exe runner --ollama-engine --port 51817"
+time=2025-11-04T07:52:44.695Z level=INFO source=server.go:400 msg="starting runner" cmd="C:\\Users\\User\\AppData\\Local\\Programs\\Ollama\\ollama.exe runner --ollama-engine --port 51818"
+time=2025-11-04T07:52:44.873Z level=INFO source=types.go:42 msg="inference compute" id=GPU-bb474679-35c8-b903-05b8-51d955e673c2 filtered_id="" library=CUDA compute=8.9 name=CUDA0 description="NVIDIA GeForce RTX 4060 Ti" libdirs=ollama,cuda_v13 driver=13.0 pci_id=0000:07:00.0 type=discrete total="16.0 GiB" available="15.4 GiB"
+time=2025-11-04T07:52:44.873Z level=INFO source=routes.go:1618 msg="entering low vram mode" "total vram"="16.0 GiB" threshold="20.0 GiB"
+[GIN] 2025/11/04 - 07:52:44 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:52:44 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:52:44 | 200 |     24.1829ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:52:44 | 200 |    111.9967ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2025/11/04 - 07:53:03 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:53:03 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:53:03 | 200 |      1.4954ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:53:03 | 200 |     43.0009ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2025/11/04 - 07:53:07 | 200 |       500.5µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:53:07 | 200 |       502.2µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:53:07 | 200 |     55.0018ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2025/11/04 - 07:53:07 | 200 |     37.9946ms |       127.0.0.1 | POST     "/api/show"
+time=2025-11-04T07:53:07.198Z level=INFO source=server.go:400 msg="starting runner" cmd="C:\\Users\\User\\AppData\\Local\\Programs\\Ollama\\ollama.exe runner --ollama-engine --port 51861"
+[GIN] 2025/11/04 - 07:53:37 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:53:37 | 200 |       850.5µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:54:07 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:54:07 | 200 |       505.3µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:54:37 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:54:37 | 200 |       504.6µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:55:07 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:55:07 | 200 |       498.2µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:55:22 | 200 |            0s |       127.0.0.1 | HEAD     "/"
+[GIN] 2025/11/04 - 07:55:22 | 200 |       505.3µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:55:37 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:55:37 | 200 |       498.6µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:56:07 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:56:07 | 200 |       499.7µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:56:37 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:56:37 | 200 |       997.1µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:57:07 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:57:07 | 200 |      1.0126ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:57:37 | 200 |       500.2µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:57:37 | 200 |       499.9µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:58:07 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:58:07 | 200 |      1.0005ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:58:37 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:58:37 | 200 |         506µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:59:07 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:59:07 | 200 |       999.2µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 07:59:37 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 07:59:37 | 200 |       495.2µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:00:16 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:00:16 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:00:16 | 200 |       998.9µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:00:16 | 200 |     50.9962ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2025/11/04 - 08:00:19 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:00:19 | 200 |         499µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:00:19 | 200 |     54.9984ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2025/11/04 - 08:00:19 | 200 |      39.997ms |       127.0.0.1 | POST     "/api/show"
+[GIN] 2025/11/04 - 08:00:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:00:49 | 200 |         501µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:01:19 | 200 |       499.2µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:01:19 | 200 |       979.1µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:01:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:01:49 | 200 |       505.5µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:02:19 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:02:19 | 200 |       463.7µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:02:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:02:49 | 200 |       500.5µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:03:19 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:03:19 | 200 |       999.6µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:03:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:03:49 | 200 |       972.3µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:04:19 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:04:19 | 200 |       1.001ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:04:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:04:49 | 200 |       501.2µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:05:19 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:05:19 | 200 |       499.1µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:05:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:05:49 | 200 |       503.5µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:06:19 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:06:19 | 200 |      1.0011ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:06:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:06:49 | 200 |       1.498ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:07:19 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:07:19 | 200 |       998.3µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:07:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:07:49 | 200 |       1.004ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:08:19 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:08:19 | 200 |      1.5048ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:08:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:08:49 | 200 |      1.0002ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:09:19 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:09:19 | 200 |       998.4µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:09:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:09:49 | 200 |       475.1µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:10:19 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:10:19 | 200 |       504.1µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:10:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:10:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:10:49 | 200 |       504.2µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:11:19 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:11:19 | 200 |       500.8µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:11:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:11:49 | 200 |       500.3µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:12:19 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:12:19 | 200 |       505.3µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:12:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:12:49 | 200 |         507µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:13:19 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:13:19 | 200 |       923.1µs |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2025/11/04 - 08:13:49 | 200 |            0s |       127.0.0.1 | GET      "/api/version"
+[GIN] 2025/11/04 - 08:13:49 | 200 |           1ms |       127.0.0.1 | GET      "/api/tags"
+```
+
+### OS
+
+Windows
+
+### GPU
+
+Nvidia
+
+### CPU
+
+AMD
+
+### Ollama version
+
+0.12.9

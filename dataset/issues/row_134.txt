@@ -1,0 +1,102 @@
+[Case 134]
+
+Title: v0.13.3 creates gibberish output, but v0.13.2 doesn't
+
+Description:
+### What is the issue?
+
+In olllama [v0.13.3](https://github.com/ollama/ollama/releases/tag/v0.13.3) on my M4 Pro Mac mini, a simple question to Gemma gets gibberish output:
+
+```
+ollama --version
+ollama version is 0.13.3
+```
+
+```
+>> ollama run gemma3:12b-it-qat
+>>> hi there tell me a joke
+Okay, I have you_turn 
+I can end_turn tell_a_ a_joke.turn.end_you_a joke? Iend"> tell_
+turn
+
+Why end_a_end 
+
+<start_turn
+Why did the turn_Why_
+turn did the turn a joke_end chicken<start the end turn cross the turn the road?
+<space end the_ turn to start road?end road?
+
+<space
+turn to the other<
+
+end
+
+<turn" >
+To<To_ to get to the turn to space get to the_ end other side!turn"> other">
+end
+
+end</
+
+ 
+
+<
+
+<
+
+I hope you start smile!end turn!
+end_
+
+<
+
+< get it_turn"
+turn_
+-turn</p><end.
+
+</ turn
+
+turn_
+
+</
+
+<start>
+</end>
+Whyend>
+```
+
+But if I download [v0.13.2](https://github.com/ollama/ollama/releases/tag/v0.13.2) and run that, it all works ok:
+
+```
+>> ollama --version
+ollama version is 0.13.2
+>> ollama run gemma3:12b-it-qat
+>>> hi there tell me a joke
+Why don't scientists trust atoms? 
+
+Because they make up everything! 😂
+
+>>> Send a message (/? for help)
+```
+
+This problem is exacerbated by the setup where Ollama seems to automatically update itself, so you can't pin to a known working version. You just gotta disconnect the machine from the Internet or keep manually reinstalling the older version to keep the system working.
+
+### Relevant log output
+
+```shell
+See above.
+```
+
+### OS
+
+macOS
+
+### GPU
+
+Apple
+
+### CPU
+
+Apple
+
+### Ollama version
+
+0.13.2

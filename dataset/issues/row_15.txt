@@ -1,0 +1,33 @@
+[Case 15]
+
+Title: Cannot push models `FROM` library models
+
+Description:
+Attempting to push models with `FROM <library-model>` fails with scope errors.
+
+**Steps to reproduce:**
+1. Create a Modelfile from a library model.
+```
+FROM llama2
+SYSTEM """
+You are Mario from super mario bros, acting as an assistant.
+"""
+```
+`ollama create <namespace>/mario -f path/to/modelfile`
+
+2. Push the model
+`ollama push <namespace>/mario`
+
+3.
+```
+retrieving manifest
+Error: max retries exceeded
+```
+
+**Root cause:**
+Scopes on the tokens are not being set correctly for library models. It fails on the ollama.ai side with "Scope parameter set incorrectly" due to the scope being set to `:llama2:pull`.
+
+This is the fix:
+https://github.com/jmorganca/ollama/commit/bd86eab4261ca545c6ad6384da0bbcdcb4270e61
+
+Once I make this change, I then see 405 errors on the first push (subsequent push of the same model succeeds after the inital 405). Have not had time to track down the cause of these 405s yet.

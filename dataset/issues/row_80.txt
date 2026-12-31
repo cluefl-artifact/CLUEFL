@@ -1,0 +1,6 @@
+[Case 80]
+
+Title: support for arm linux
+
+Description:
+Support for arm linux build so it can be installed in arm laptops which will be coming with new snapdragon x elite cpus with a good npu

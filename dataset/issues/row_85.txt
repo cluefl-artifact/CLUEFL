@@ -1,0 +1,25 @@
+[Case 85]
+
+Title: Update docs/tutorials/windows.md for Windows Uninstall
+
+Description:
+The [Linux Tutorial](https://github.com/ollama/ollama/blob/main/docs/linux.md) has instructions for uninstalling Ollama from the system.
+
+request to add similar instructions for [Windows Tutorial](https://github.com/ollama/ollama/blob/main/docs/windows.md).
+
+## Uninstall
+remove ollama : 
+open up powershell as administrator. To see what it is listed as - 
+```
+winget list
+```
+should be `ollama.ollama` usually.
+```
+winget uninstall ollama.ollama
+```
+Sanity check : `ollama list` should not be operable.
+
+To remove any other files  - 
+Go to C`:\Users\<username>\.ollama` and delete the \.ollama folder
+
+Will add a PR if the issue is approved!

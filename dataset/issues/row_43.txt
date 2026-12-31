@@ -1,0 +1,60 @@
+[Case 43]
+
+Title: Official image does not detect GPU
+
+Description:
+I was trying to run Ollama in a container using podman and pulled the official image from DockerHub.
+```shell
+podman run --rm -it --security-opt label=disable --gpus=all ollama
+```
+But I was met with the following log announcing that my GPU was not detected
+```
+level=INFO source=images.go:710 msg="total blobs: 0"
+level=INFO source=images.go:717 msg="total unused blobs removed: 0"
+level=INFO source=routes.go:1019 msg="Listening on [::]:11434 (version 0.1.27)"
+level=INFO source=payload_common.go:107 msg="Extracting dynamic libraries..."
+level=INFO source=payload_common.go:146 msg="Dynamic LLM libraries [cpu rocm_v5 cuda_v11 rocm_v6 cpu_avx cpu_avx2]"
+level=INFO source=gpu.go:94 msg="Detecting GPU type"
+level=INFO source=gpu.go:265 msg="Searching for GPU management library libnvidia-ml.so"
+level=INFO source=gpu.go:311 msg="Discovered GPU libraries: []"
+level=INFO source=gpu.go:265 msg="Searching for GPU management library librocm_smi64.so"
+level=INFO source=gpu.go:311 msg="Discovered GPU libraries: []"
+level=INFO source=cpu_common.go:11 msg="CPU has AVX2"
+level=INFO source=routes.go:1042 msg="no GPU detected
+```
+I tried to track down any issue resulting from my improper use of the tool and finally decided to give a shot at building my own ollama image myself see if the issue was replicable.
+
+```Dockerfile
+FROM nvidia/cuda:12.3.1-base-rockylinux9
+
+WORKDIR /opt/ollama
+RUN dnf up --refresh -y
+
+RUN curl -L https://ollama.com/download/ollama-linux-amd64 -o /usr/bin/ollama
+RUN chmod +x /usr/bin/ollama
+
+ENTRYPOINT [ "/usr/bin/ollama" ]
+CMD ["serve"]
+```
+Given this Dockerfile I built an image and ran it with the exact same arguments as the official image
+```shell
+podman run --rm -it --security-opt label=disable --gpus=all llm-base
+```
+And was met with the following logs
+```
+level=INFO source=images.go:710 msg="total blobs: 0"
+level=INFO source=images.go:717 msg="total unused blobs removed: 0"
+level=INFO source=routes.go:1019 msg="Listening on 127.0.0.1:11434 (version 0.1.27)"
+level=INFO source=payload_common.go:107 msg="Extracting dynamic libraries..."
+level=INFO source=payload_common.go:146 msg="Dynamic LLM libraries [cpu cpu_avx cpu_avx2 rocm_v5 rocm_v6 cuda_v11]"
+level=INFO source=gpu.go:94 msg="Detecting GPU type"
+level=INFO source=gpu.go:265 msg="Searching for GPU management library libnvidia-ml.so"
+level=INFO source=gpu.go:311 msg="Discovered GPU libraries: [/usr/lib64/libnvidia-ml.so.545.29.06]"
+level=INFO source=gpu.go:99 msg="Nvidia GPU detected"
+level=INFO source=cpu_common.go:11 msg="CPU has AVX2"
+level=INFO source=gpu.go:146 msg="CUDA Compute Capability detected: 8.6
+```
+
+It seems at first glance that the problem comes from the Ollama image itself since the GPU can be detected using Ollama over Nvidia's CUDA images.
+
+If it's any help, I run an RTX 3050Ti mobile GPU on Fedora 39

@@ -1,0 +1,32 @@
+[Case 57]
+
+Title: Compute Capability Misidentification with PhysX cudart library
+
+Description:
+### What is the issue?
+
+Ollama server incorrectly identifies the Compute Capability of my GPU (detects 1.0 instead of 5.2). It seems to me that this is due to a recent change in [gpu/gpu.go](https://github.com/ollama/ollama/commit/34b9db5afc43b352c5ef04fe6ef52684bfdd57b5#diff-b3bde438f86c17903c484c6a1f48f7c98437f5ed1906742c3075342d748ce7ec). Thanks!
+
+Previously: CUDART CUDA Compute Capability detected: 5.2
+Now: CUDA GPU is too old. Compute Capability detected: 1.0
+
+### OS
+
+Windows
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.1.33-rc5
+
+
+## Workaround
+
+Remove `c:\Program Files (x86)\NVIDIA Corporation\PhysX\Common\` from your `PATH` environment variable so Ollama does not use this cuda runtime library.

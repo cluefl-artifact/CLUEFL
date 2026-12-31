@@ -1,0 +1,42 @@
+[Case 79]
+
+Title: show --modelfile doesn't properly quote MESSAGE statements
+
+Description:
+### What is the issue?
+
+Exporting a model file ("ollama show --modelfile MODEL") doesn't properly quote MESSAGE statements.  As a result, the model file generated cannot be re-imported ("ollama create MODEL -f <modelfile>) without modification.  For example:
+
+What is currently generated:
+MESSAGE user write a humorous limerick
+MESSAGE assistant There once was a fellow named Pete,
+Whose dancing was quite incomplete.
+He spun and he fell,
+And let out a yell,
+Now his dancing's no longer so neat!
+
+Format it has to be in for re-importing:
+MESSAGE user """write a humorous limerick"""
+MESSAGE assistant """There once was a fellow named Pete,
+Whose dancing was quite incomplete.
+He spun and he fell,
+And let out a yell,
+Now his dancing's no longer so neat!"""
+
+I do appreciate that it retains line breaks, though.  That's handy when trying to extract the text for other applications.
+
+### OS
+
+Windows
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.3.1

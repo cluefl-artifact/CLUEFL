@@ -1,0 +1,24 @@
+[Case 52]
+
+Title: Add unicode support for windows model paths | Ollama cannot open models with unicode in the filepath
+
+Description:
+This should fix various model load and library load errors reported by non-english users.
+
+I've verified happy-path on en-us but need to set up a repro for non-english and/or unicode characters before we should merge this.  Once confirmed, I'll tie this to those issues to close them on merge.
+---
+Tracking this issue here, split from #2753 
+```
+time=2024-02-26T00:11:49.314+01:00 level=INFO source=dyn_ext_server.go:90 msg="Loading Dynamic llm server: C:\\Users\\ELJKO~1\\AppData\\Local\\Temp\\ollama816527122\\cpu_avx2\\ext_server.dll"
+time=2024-02-26T00:11:49.314+01:00 level=INFO source=dyn_ext_server.go:150 msg="Initializing llama server"
+llama_model_load: error loading model: failed to open C:\Users\Željko\.ollama\models\blobs\sha256-8934d96d3f08982e95922b2b7a2c626a1fe873d7c3b06e8e56d7bc0a1fef9246: No such file or directory
+llama_load_model_from_file: failed to load model
+llama_init_from_gpt_params: error: failed to load model 'C:\Users\Željko\.ollama\models\blobs\sha256-8934d96d3f08982e95922b2b7a2c626a1fe873d7c3b06e8e56d7bc0a1fef9246'
+{"timestamp":1708902709,"level":"ERROR","function":"load_model","line":388,"message":"unable to load model","model":"C:\\Users\\Željko\\.ollama\\models\\blobs\\sha256-8934d96d3f08982e95922b2b7a2c626a1fe873d7c3b06e8e56d7bc0a1fef9246"}
+time=2024-02-26T00:11:49.314+01:00 level=WARN source=llm.go:162 msg="Failed to load dynamic library C:\\Users\\ELJKO~1\\AppData\\Local\\Temp\\ollama816527122\\cpu_avx2\\ext_server.dll  error loading model C:\\Users\\Željko\\.ollama\\models\\blobs\\sha256-8934d96d3f08982e95922b2b7a2c626a1fe873d7c3b06e8e56d7bc0a1fef92"
+[GIN] 2024/02/26 - 00:11:49 | 500 |    332.6058ms |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2024/02/26 - 00:15:10 | 200 |         509µs |       127.0.0.1 | GET      "/api/version"
+```
+
+related llama.cpp fix:
+https://github.com/ggerganov/llama.cpp/pull/5927

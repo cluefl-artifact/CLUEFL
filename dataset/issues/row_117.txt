@@ -1,0 +1,51 @@
+[Case 117]
+
+Title: qwen2.5vl:72b-q4_K_M file size (71 GB) appears abnormally large
+
+Description:
+### Overview
+The Ollama build `qwen2.5vl:72b-q4_K_M` is shown as **71 GB**, while the same 72B model quantized to 4-bit (`q4_K_M`) by unsloth is only **47.4 GB**.  
+
+### Model sizes
+
+| Parameters | Provider | Model / File | Size |
+|------------|----------|--------------|------|
+| 32 B | Ollama | `qwen2.5vl:32b-q4_K_M` | 21 GB |
+|            | Ollama | `qwen2.5vl:32b-q8_0` | 36 GB |
+|            | Ollama | `qwen2.5vl:32b-fp16` | 67 GB |
+| 72 B | **Ollama** | **`qwen2.5vl:72b-q4_K_M`** | **71 GB** |
+|            | Ollama | `qwen2.5vl:72b-q8_0` | 79 GB |
+|            | Ollama | `qwen2.5vl:72b-fp16` | 147 GB |
+|            | unsloth | `Qwen2.5-VL-72B-Instruct-IQ4_XS.gguf` | 39.7 GB |
+|            | unsloth | `Qwen2.5-VL-72B-Instruct-IQ4_NL.gguf` | 41.3 GB |
+|            | unsloth | `Qwen2.5-VL-72B-Instruct-Q4_0.gguf` | 41.4 GB |
+|            | unsloth | `Qwen2.5-VL-72B-Instruct-Q4_K_S.gguf` | 43.9 GB |
+|            | unsloth | `Qwen2.5-VL-72B-Instruct-Q4_1.gguf` | 45.7 GB |
+|            | **unsloth** | **`Qwen2.5-VL-72B-Instruct-Q4_K_M.gguf`** | **47.4 GB** |
+|            | unsloth | `Qwen2.5-VL-72B-Instruct-UD-Q4_K_XL.gguf` | 47.3 GB |
+
+Ollama sizes are taken from the tag page, unsloth sizes from the Hugging Face file list.
+
+- <https://ollama.com/library/qwen2.5vl/tags>  
+- <https://huggingface.co/unsloth/Qwen2.5-VL-72B-Instruct-GGUF/tree/main>
+
+### Observations
+
+- The **32B** build (`qwen2.5vl:32b-q4_K_M`, 21 GB) looks normal, so the issue seems **specific to the 72B build**, not VL models in general.  
+- None of the unsloth 72B 4-bit quantized files exceed 50 GB.  
+- I would like to confirm whether 71 GB is expected or if something went wrong during quantization/export.
+
+### Questions / Requests
+
+1. Could you please verify whether the 71 GB size is intended?  
+2. If it is correct, what accounts for the ~24 GB difference compared with other 72B `q4_K_M` builds?  
+3. If it is unintended, would it be possible to republish a `q4_K_M` build closer to ~47 GB?  
+4. Would you consider publishing the exact quantization build steps for Ollama models? Full transparency would help users validate and trust the quantized versions.
+
+### Related
+
+- https://github.com/ollama/ollama/issues/6564
+
+### Ollama version
+
+0.7.0

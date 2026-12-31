@@ -1,0 +1,87 @@
+[Case 133]
+
+Title: Ollama serve fails to detect Nvidia GPUs after updating to the latest version
+
+Description:
+### What is the issue?
+
+Hi!
+I'm experiencing a strange error after updating Ollama to the latest version today. 
+I'm running Ollama on a Windows 11 Enterprise 25H2 machine - no Docker.
+When I start Ollama using "ollama serve", it fails to detect my GPUs and falls back to CPU.
+
+`time=2025-10-14T21:18:01.270+02:00 level=INFO source=routes.go:1481 msg="server config" env="map[CUDA_VISIBLE_DEVICES:0,1,2 GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES: HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: NO_PROXY: OLLAMA_CONTEXT_LENGTH:4096 OLLAMA_DEBUG:INFO OLLAMA_FLASH_ATTENTION:false OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://127.0.0.1:11434 OLLAMA_INTEL_GPU:false OLLAMA_KEEP_ALIVE:5m0s OLLAMA_KV_CACHE_TYPE: OLLAMA_LLM_LIBRARY: OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MODELS:H:\\LLM OLLAMA_MULTIUSER_CACHE:false OLLAMA_NEW_ENGINE:false OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:false OLLAMA_NUM_PARALLEL:1 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_REMOTES:[ollama.com] OLLAMA_SCHED_SPREAD:false ROCR_VISIBLE_DEVICES:]"
+time=2025-10-14T21:18:02.309+02:00 level=INFO source=images.go:522 msg="total blobs: 145"
+time=2025-10-14T21:18:02.326+02:00 level=INFO source=images.go:529 msg="total unused blobs removed: 0"
+time=2025-10-14T21:18:02.340+02:00 level=INFO source=routes.go:1534 msg="Listening on 127.0.0.1:11434 (version 0.12.5)"
+time=2025-10-14T21:18:02.348+02:00 level=INFO source=runner.go:80 msg="discovering available GPUs..."
+time=2025-10-14T21:18:03.030+02:00 level=INFO source=types.go:129 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="127.9 GiB" available="101.0 GiB"
+time=2025-10-14T21:18:03.030+02:00 level=INFO source=routes.go:1575 msg="entering low vram mode" "total vram"="0 B" threshold="20.0 GiB"`
+
+When I check the older logs, I can see that it detected the GPUs before the update:
+`time=2025-09-17T13:55:55.012+02:00 level=INFO source=routes.go:1332 msg="server config" env="map[CUDA_VISIBLE_DEVICES: GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES: HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: NO_PROXY: OLLAMA_CONTEXT_LENGTH:131072 OLLAMA_DEBUG:INFO OLLAMA_FLASH_ATTENTION:false OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://0.0.0.0:11434 OLLAMA_INTEL_GPU:false OLLAMA_KEEP_ALIVE:5m0s OLLAMA_KV_CACHE_TYPE: OLLAMA_LLM_LIBRARY: OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MODELS:H:\\LLM OLLAMA_MULTIUSER_CACHE:false OLLAMA_NEW_ENGINE:false OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:false OLLAMA_NUM_PARALLEL:1 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_SCHED_SPREAD:false ROCR_VISIBLE_DEVICES:]"
+time=2025-09-17T13:55:55.303+02:00 level=INFO source=images.go:477 msg="total blobs: 100"
+time=2025-09-17T13:55:55.314+02:00 level=INFO source=images.go:484 msg="total unused blobs removed: 0"
+time=2025-09-17T13:55:55.324+02:00 level=INFO source=routes.go:1385 msg="Listening on [::]:11434 (version 0.11.11)"
+time=2025-09-17T13:55:55.324+02:00 level=INFO source=gpu.go:217 msg="looking for compatible GPUs"
+time=2025-09-17T13:55:55.325+02:00 level=INFO source=gpu_windows.go:167 msg=packages count=2
+time=2025-09-17T13:55:55.325+02:00 level=INFO source=gpu_windows.go:214 msg="" package=0 cores=14 efficiency=0 threads=28
+time=2025-09-17T13:55:55.325+02:00 level=INFO source=gpu_windows.go:214 msg="" package=1 cores=14 efficiency=0 threads=28
+time=2025-09-17T13:55:56.007+02:00 level=INFO source=gpu.go:321 msg="detected OS VRAM overhead" id=GPU-e2200bae-da5e-037d-9fc2-d0d8c6081ced library=cuda compute=8.6 driver=13.0 name="NVIDIA GeForce RTX 3060" overhead="156.4 MiB"
+time=2025-09-17T13:55:56.212+02:00 level=INFO source=gpu.go:321 msg="detected OS VRAM overhead" id=GPU-67bf118a-52b6-0f51-c4ad-c561cdfbb20c library=cuda compute=8.6 driver=13.0 name="NVIDIA GeForce RTX 3060" overhead="79.7 MiB"
+time=2025-09-17T13:55:56.222+02:00 level=INFO source=types.go:131 msg="inference compute" id=GPU-7c7493fb-894e-ffa3-0d90-00b83a5731e8 library=cuda variant=v13 compute=12.0 driver=13.0 name="NVIDIA GeForce RTX 5070" total="11.9 GiB" available="10.7 GiB"
+time=2025-09-17T13:55:56.222+02:00 level=INFO source=types.go:131 msg="inference compute" id=GPU-e2200bae-da5e-037d-9fc2-d0d8c6081ced library=cuda variant=v13 compute=8.6 driver=13.0 name="NVIDIA GeForce RTX 3060" total="12.0 GiB" available="11.0 GiB"
+time=2025-09-17T13:55:56.222+02:00 level=INFO source=types.go:131 msg="inference compute" id=GPU-67bf118a-52b6-0f51-c4ad-c561cdfbb20c library=cuda variant=v13 compute=8.6 driver=13.0 name="NVIDIA GeForce RTX 3060" total="12.0 GiB" available="11.0 GiB"
+`
+
+My Nvidia driver are the latest and I have CUDA 13.0 installed.
+I've tried to uninstall and reinstall Ollama, my Nvidia driver, CUDA, etc. - but nothing seems to work.
+I also added CUDA_VISIBLE_DEVICES:0,1,2 to my system variables - but Ollama still refuses to detect my GPUs.
+
+I've googled and searched, and tried every tutorial, but I'm stuck with Ollama using CPU instead of my GPUs.
+I'd appreciate any help I can get.
+Sorry for bothering and thank you in advance.
+
+### Relevant log output
+
+```shell
+time=2025-10-14T21:18:01.270+02:00 level=INFO source=routes.go:1481 msg="server config" env="map[CUDA_VISIBLE_DEVICES:0,1,2 GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES: HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: NO_PROXY: OLLAMA_CONTEXT_LENGTH:4096 OLLAMA_DEBUG:INFO OLLAMA_FLASH_ATTENTION:false OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://127.0.0.1:11434 OLLAMA_INTEL_GPU:false OLLAMA_KEEP_ALIVE:5m0s OLLAMA_KV_CACHE_TYPE: OLLAMA_LLM_LIBRARY: OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MODELS:H:\\LLM OLLAMA_MULTIUSER_CACHE:false OLLAMA_NEW_ENGINE:false OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:false OLLAMA_NUM_PARALLEL:1 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_REMOTES:[ollama.com] OLLAMA_SCHED_SPREAD:false ROCR_VISIBLE_DEVICES:]"
+time=2025-10-14T21:18:02.309+02:00 level=INFO source=images.go:522 msg="total blobs: 145"
+time=2025-10-14T21:18:02.326+02:00 level=INFO source=images.go:529 msg="total unused blobs removed: 0"
+time=2025-10-14T21:18:02.340+02:00 level=INFO source=routes.go:1534 msg="Listening on 127.0.0.1:11434 (version 0.12.5)"
+time=2025-10-14T21:18:02.348+02:00 level=INFO source=runner.go:80 msg="discovering available GPUs..."
+time=2025-10-14T21:18:03.030+02:00 level=INFO source=types.go:129 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="127.9 GiB" available="101.0 GiB"
+time=2025-10-14T21:18:03.030+02:00 level=INFO source=routes.go:1575 msg="entering low vram mode" "total vram"="0 B" threshold="20.0 GiB"
+
+Vs:
+
+time=2025-09-17T13:55:55.012+02:00 level=INFO source=routes.go:1332 msg="server config" env="map[CUDA_VISIBLE_DEVICES: GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES: HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: NO_PROXY: OLLAMA_CONTEXT_LENGTH:131072 OLLAMA_DEBUG:INFO OLLAMA_FLASH_ATTENTION:false OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://0.0.0.0:11434 OLLAMA_INTEL_GPU:false OLLAMA_KEEP_ALIVE:5m0s OLLAMA_KV_CACHE_TYPE: OLLAMA_LLM_LIBRARY: OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MODELS:H:\\LLM OLLAMA_MULTIUSER_CACHE:false OLLAMA_NEW_ENGINE:false OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:false OLLAMA_NUM_PARALLEL:1 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_SCHED_SPREAD:false ROCR_VISIBLE_DEVICES:]"
+time=2025-09-17T13:55:55.303+02:00 level=INFO source=images.go:477 msg="total blobs: 100"
+time=2025-09-17T13:55:55.314+02:00 level=INFO source=images.go:484 msg="total unused blobs removed: 0"
+time=2025-09-17T13:55:55.324+02:00 level=INFO source=routes.go:1385 msg="Listening on [::]:11434 (version 0.11.11)"
+time=2025-09-17T13:55:55.324+02:00 level=INFO source=gpu.go:217 msg="looking for compatible GPUs"
+time=2025-09-17T13:55:55.325+02:00 level=INFO source=gpu_windows.go:167 msg=packages count=2
+time=2025-09-17T13:55:55.325+02:00 level=INFO source=gpu_windows.go:214 msg="" package=0 cores=14 efficiency=0 threads=28
+time=2025-09-17T13:55:55.325+02:00 level=INFO source=gpu_windows.go:214 msg="" package=1 cores=14 efficiency=0 threads=28
+time=2025-09-17T13:55:56.007+02:00 level=INFO source=gpu.go:321 msg="detected OS VRAM overhead" id=GPU-e2200bae-da5e-037d-9fc2-d0d8c6081ced library=cuda compute=8.6 driver=13.0 name="NVIDIA GeForce RTX 3060" overhead="156.4 MiB"
+time=2025-09-17T13:55:56.212+02:00 level=INFO source=gpu.go:321 msg="detected OS VRAM overhead" id=GPU-67bf118a-52b6-0f51-c4ad-c561cdfbb20c library=cuda compute=8.6 driver=13.0 name="NVIDIA GeForce RTX 3060" overhead="79.7 MiB"
+time=2025-09-17T13:55:56.222+02:00 level=INFO source=types.go:131 msg="inference compute" id=GPU-7c7493fb-894e-ffa3-0d90-00b83a5731e8 library=cuda variant=v13 compute=12.0 driver=13.0 name="NVIDIA GeForce RTX 5070" total="11.9 GiB" available="10.7 GiB"
+time=2025-09-17T13:55:56.222+02:00 level=INFO source=types.go:131 msg="inference compute" id=GPU-e2200bae-da5e-037d-9fc2-d0d8c6081ced library=cuda variant=v13 compute=8.6 driver=13.0 name="NVIDIA GeForce RTX 3060" total="12.0 GiB" available="11.0 GiB"
+time=2025-09-17T13:55:56.222+02:00 level=INFO source=types.go:131 msg="inference compute" id=GPU-67bf118a-52b6-0f51-c4ad-c561cdfbb20c library=cuda variant=v13 compute=8.6 driver=13.0 name="NVIDIA GeForce RTX 3060" total="12.0 GiB" available="11.0 GiB"
+```
+
+### OS
+
+Windows
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.12.5

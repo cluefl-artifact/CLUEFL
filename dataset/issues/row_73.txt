@@ -1,0 +1,33 @@
+[Case 73]
+
+Title: duplicated code
+
+Description:
+### What is the issue?
+
+llm/server.go:253
+```go
+	if estimate.TensorSplit != "" {
+		params = append(params, "--tensor-split", estimate.TensorSplit)
+	}
+
+	if estimate.TensorSplit != "" {
+		params = append(params, "--tensor-split", estimate.TensorSplit)
+	}
+```
+
+### OS
+
+_No response_
+
+### GPU
+
+_No response_
+
+### CPU
+
+_No response_
+
+### Ollama version
+
+0.2.1

@@ -1,0 +1,24 @@
+[Case 87]
+
+Title: Run bug of 0.3.10
+
+Description:
+### What is the issue?
+
+I'm sorry for raising this problem. This problem mainly comes from when I installed ollama0.3.10, I was prompted that I could not find VCRUNTIME140.dll, MSVCP140.dll, VCRUNTIME140_1.dll, and Error was displayed: llama runner process has terminated: exit status 0xc0000135, so I came to seek answers from netizens
+
+### OS
+
+Windows
+
+### GPU
+
+_No response_
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.3.10

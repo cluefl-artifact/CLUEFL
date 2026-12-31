@@ -1,0 +1,29 @@
+[Case 60]
+
+Title: Confusing error on linux with noexec on /tmp - Error: llama runner process no longer running: 1
+
+Description:
+### What is the issue?
+
+I installed ollama on my ubuntu 22.04 machine using the command curl -fsSL https://ollama.com/install.sh | sh
+
+I ran : ollama run llama3 and got this error:
+Error: llama runner process no longer running: 1 
+
+Can someone help me resolve it?
+
+### OS
+
+Linux
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.1.32

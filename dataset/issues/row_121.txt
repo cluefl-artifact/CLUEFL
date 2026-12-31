@@ -1,0 +1,20 @@
+[Case 121]
+
+Title: Community Contribution: Gradle Managed AI
+
+Description:
+Hi,
+
+We have developed a Gradle plugin that automatically manages Ollama LLM during build phase
+
+It handles the entire lifecycle of AI services - from installation and startup to model management and cleanup - so you can focus on using AI in your gradle tasks. 
+
+This is useful for teams that should have the same development environments when using AI for automated integration tests driven by AI for example. 
+
+I would love to get some attention in the community contribution list.
+
+For mor info:
+Web: https://gmai.premex.se/
+Github: https://github.com/premex-ab/gmai
+
+//Stefan

@@ -1,0 +1,6 @@
+[Case 76]
+
+Title: Invalid characters in windows command prompt
+
+Description:
+![image](https://github.com/ollama/ollama/assets/251292/82f4d8a2-6d91-4a80-a8b5-e09f07132552)

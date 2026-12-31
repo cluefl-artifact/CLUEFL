@@ -1,0 +1,25 @@
+[Case 94]
+
+Title: Llama3.2-vision image processing not implemented for /generate
+
+Description:
+### What is the issue?
+
+Reported by @oderwat:
+https://github.com/ollama/ollama/issues/6972#issuecomment-2437586368
+
+### OS
+
+_No response_
+
+### GPU
+
+_No response_
+
+### CPU
+
+_No response_
+
+### Ollama version
+
+0.4.0

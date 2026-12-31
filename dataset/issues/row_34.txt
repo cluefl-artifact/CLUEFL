@@ -1,0 +1,365 @@
+[Case 34]
+
+Title: ollama serve crashes with SIGSEV
+
+Description:
+I installed ollama using one liner, and everytime i try to run ollama serve, i get the following error : 
+
+hardik@pop-os:~/Downloads$ ollama serve
+2024/01/26 09:54:31 images.go:857: INFO total blobs: 0
+2024/01/26 09:54:31 images.go:864: INFO total unused blobs removed: 0
+2024/01/26 09:54:31 routes.go:950: INFO Listening on 127.0.0.1:11434 (version 0.1.21)
+2024/01/26 09:54:31 payload_common.go:106: INFO Extracting dynamic libraries...
+2024/01/26 09:54:34 payload_common.go:145: INFO Dynamic LLM libraries [rocm_v5 cpu_avx cpu cuda_v11 rocm_v6 cpu_avx2]
+2024/01/26 09:54:34 gpu.go:93: INFO Detecting GPU type
+2024/01/26 09:54:34 gpu.go:212: INFO Searching for GPU management library libnvidia-ml.so
+2024/01/26 09:54:34 gpu.go:258: INFO Discovered GPU libraries: [/usr/lib/x86_64-linux-gnu/libnvidia-ml.so.545.29.06]
+SIGSEGV: segmentation violation
+PC=0x7180ec649a70 m=17 sigcode=1
+signal arrived during cgo execution
+
+goroutine 1 [syscall]:
+runtime.cgocall(0x9b6eb0, 0xc0000e78a8)
+	/usr/local/go/src/runtime/cgocall.go:157 +0x4b fp=0xc0000e7880 sp=0xc0000e7848 pc=0x409b0b
+github.com/jmorganca/ollama/gpu._Cfunc_cuda_init(0x7180f4000b70, 0xc000490500)
+	_cgo_gotypes.go:248 +0x3f fp=0xc0000e78a8 sp=0xc0000e7880 pc=0x7b9cdf
+github.com/jmorganca/ollama/gpu.LoadCUDAMgmt.func2(0xc0000361d0?, 0x33?)
+	/go/src/github.com/jmorganca/ollama/gpu/gpu.go:268 +0x4a fp=0xc0000e78e8 sp=0xc0000e78a8 pc=0x7bbaca
+github.com/jmorganca/ollama/gpu.LoadCUDAMgmt({0xc000036020, 0x1, 0xc0000d4370?})
+	/go/src/github.com/jmorganca/ollama/gpu/gpu.go:268 +0x1b8 fp=0xc0000e7988 sp=0xc0000e78e8 pc=0x7bb998
+github.com/jmorganca/ollama/gpu.initGPUHandles()
+	/go/src/github.com/jmorganca/ollama/gpu/gpu.go:96 +0xd1 fp=0xc0000e79f0 sp=0xc0000e7988 pc=0x7ba131
+github.com/jmorganca/ollama/gpu.GetGPUInfo()
+	/go/src/github.com/jmorganca/ollama/gpu/gpu.go:121 +0xb5 fp=0xc0000e7b00 sp=0xc0000e79f0 pc=0x7ba2f5
+github.com/jmorganca/ollama/gpu.CheckVRAM()
+	/go/src/github.com/jmorganca/ollama/gpu/gpu.go:194 +0x1f fp=0xc0000e7ba8 sp=0xc0000e7b00 pc=0x7bafdf
+github.com/jmorganca/ollama/server.Serve({0x106c11d0, 0xc0004615a0})
+	/go/src/github.com/jmorganca/ollama/server/routes.go:972 +0x453 fp=0xc0000e7c98 sp=0xc0000e7ba8 pc=0x99b513
+github.com/jmorganca/ollama/cmd.RunServer(0xc00048e300?, {0x10b06800?, 0x4?, 0xad25c1?})
+	/go/src/github.com/jmorganca/ollama/cmd/cmd.go:692 +0x199 fp=0xc0000e7d30 sp=0xc0000e7c98 pc=0x9ad9f9
+github.com/spf13/cobra.(*Command).execute(0xc000463800, {0x10b06800, 0x0, 0x0})
+	/root/go/pkg/mod/github.com/spf13/cobra@v1.7.0/command.go:940 +0x87c fp=0xc0000e7e68 sp=0xc0000e7d30 pc=0x7641dc
+github.com/spf13/cobra.(*Command).ExecuteC(0xc000462c00)
+	/root/go/pkg/mod/github.com/spf13/cobra@v1.7.0/command.go:1068 +0x3a5 fp=0xc0000e7f20 sp=0xc0000e7e68 pc=0x764a05
+github.com/spf13/cobra.(*Command).Execute(...)
+	/root/go/pkg/mod/github.com/spf13/cobra@v1.7.0/command.go:992
+github.com/spf13/cobra.(*Command).ExecuteContext(...)
+	/root/go/pkg/mod/github.com/spf13/cobra@v1.7.0/command.go:985
+main.main()
+	/go/src/github.com/jmorganca/ollama/main.go:11 +0x4d fp=0xc0000e7f40 sp=0xc0000e7f20 pc=0x9b5a2d
+runtime.main()
+	/usr/local/go/src/runtime/proc.go:267 +0x2bb fp=0xc0000e7fe0 sp=0xc0000e7f40 pc=0x43e25b
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0000e7fe8 sp=0xc0000e7fe0 pc=0x46e0a1
+
+goroutine 2 [force gc (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000076fa8 sp=0xc000076f88 pc=0x43e6ae
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:404
+runtime.forcegchelper()
+	/usr/local/go/src/runtime/proc.go:322 +0xb3 fp=0xc000076fe0 sp=0xc000076fa8 pc=0x43e533
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc000076fe8 sp=0xc000076fe0 pc=0x46e0a1
+created by runtime.init.6 in goroutine 1
+	/usr/local/go/src/runtime/proc.go:310 +0x1a
+
+goroutine 3 [GC sweep wait]:
+runtime.gopark(0x1?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000077778 sp=0xc000077758 pc=0x43e6ae
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:404
+runtime.bgsweep(0x0?)
+	/usr/local/go/src/runtime/mgcsweep.go:321 +0xdf fp=0xc0000777c8 sp=0xc000077778 pc=0x42a5ff
+runtime.gcenable.func1()
+	/usr/local/go/src/runtime/mgc.go:200 +0x25 fp=0xc0000777e0 sp=0xc0000777c8 pc=0x41f725
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0000777e8 sp=0xc0000777e0 pc=0x46e0a1
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:200 +0x66
+
+goroutine 4 [GC scavenge wait]:
+runtime.gopark(0x7ce6fb?, 0x6f7fe8?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000077f70 sp=0xc000077f50 pc=0x43e6ae
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:404
+runtime.(*scavengerState).park(0x10ad6b80)
+	/usr/local/go/src/runtime/mgcscavenge.go:425 +0x49 fp=0xc000077fa0 sp=0xc000077f70 pc=0x427e29
+runtime.bgscavenge(0x0?)
+	/usr/local/go/src/runtime/mgcscavenge.go:658 +0x59 fp=0xc000077fc8 sp=0xc000077fa0 pc=0x4283d9
+runtime.gcenable.func2()
+	/usr/local/go/src/runtime/mgc.go:201 +0x25 fp=0xc000077fe0 sp=0xc000077fc8 pc=0x41f6c5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc000077fe8 sp=0xc000077fe0 pc=0x46e0a1
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:201 +0xa5
+
+goroutine 5 [finalizer wait]:
+runtime.gopark(0xacb580?, 0x10043f801?, 0x0?, 0x0?, 0x446865?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000076628 sp=0xc000076608 pc=0x43e6ae
+runtime.runfinq()
+	/usr/local/go/src/runtime/mfinal.go:193 +0x107 fp=0xc0000767e0 sp=0xc000076628 pc=0x41e7a7
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0000767e8 sp=0xc0000767e0 pc=0x46e0a1
+created by runtime.createfing in goroutine 1
+	/usr/local/go/src/runtime/mfinal.go:163 +0x3d
+
+goroutine 6 [select, locked to thread]:
+runtime.gopark(0xc0000787a8?, 0x2?, 0x49?, 0xe9?, 0xc0000787a4?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000078638 sp=0xc000078618 pc=0x43e6ae
+runtime.selectgo(0xc0000787a8, 0xc0000787a0, 0x0?, 0x0, 0x0?, 0x1)
+	/usr/local/go/src/runtime/select.go:327 +0x725 fp=0xc000078758 sp=0xc000078638 pc=0x44e1e5
+runtime.ensureSigM.func1()
+	/usr/local/go/src/runtime/signal_unix.go:1014 +0x19f fp=0xc0000787e0 sp=0xc000078758 pc=0x46521f
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0000787e8 sp=0xc0000787e0 pc=0x46e0a1
+created by runtime.ensureSigM in goroutine 1
+	/usr/local/go/src/runtime/signal_unix.go:997 +0xc8
+
+goroutine 18 [syscall]:
+runtime.notetsleepg(0x0?, 0x0?)
+	/usr/local/go/src/runtime/lock_futex.go:236 +0x29 fp=0xc0000727a0 sp=0xc000072768 pc=0x411209
+os/signal.signal_recv()
+	/usr/local/go/src/runtime/sigqueue.go:152 +0x29 fp=0xc0000727c0 sp=0xc0000727a0 pc=0x46aa69
+os/signal.loop()
+	/usr/local/go/src/os/signal/signal_unix.go:23 +0x13 fp=0xc0000727e0 sp=0xc0000727c0 pc=0x6f3dd3
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0000727e8 sp=0xc0000727e0 pc=0x46e0a1
+created by os/signal.Notify.func1.1 in goroutine 1
+	/usr/local/go/src/os/signal/signal.go:151 +0x1f
+
+goroutine 19 [chan receive]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000072f18 sp=0xc000072ef8 pc=0x43e6ae
+runtime.chanrecv(0xc0001ad2c0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3cd fp=0xc000072f90 sp=0xc000072f18 pc=0x40beed
+runtime.chanrecv1(0x0?, 0x0?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000072fb8 sp=0xc000072f90 pc=0x40baf2
+github.com/jmorganca/ollama/server.Serve.func1()
+	/go/src/github.com/jmorganca/ollama/server/routes.go:959 +0x25 fp=0xc000072fe0 sp=0xc000072fb8 pc=0x99b5e5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc000072fe8 sp=0xc000072fe0 pc=0x46e0a1
+created by github.com/jmorganca/ollama/server.Serve in goroutine 1
+	/go/src/github.com/jmorganca/ollama/server/routes.go:958 +0x3f6
+
+goroutine 20 [GC worker (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000073750 sp=0xc000073730 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc0000737e0 sp=0xc000073750 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0000737e8 sp=0xc0000737e0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 21 [GC worker (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000073f50 sp=0xc000073f30 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc000073fe0 sp=0xc000073f50 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc000073fe8 sp=0xc000073fe0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 34 [GC worker (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000514750 sp=0xc000514730 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc0005147e0 sp=0xc000514750 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0005147e8 sp=0xc0005147e0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 7 [GC worker (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000078f50 sp=0xc000078f30 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc000078fe0 sp=0xc000078f50 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc000078fe8 sp=0xc000078fe0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 22 [GC worker (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000074750 sp=0xc000074730 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc0000747e0 sp=0xc000074750 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0000747e8 sp=0xc0000747e0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 23 [GC worker (idle)]:
+runtime.gopark(0x63fd946caf31?, 0x1?, 0x1e?, 0x50?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000074f50 sp=0xc000074f30 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc000074fe0 sp=0xc000074f50 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc000074fe8 sp=0xc000074fe0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 24 [GC worker (idle)]:
+runtime.gopark(0x63fd946ce20b?, 0x1?, 0x2d?, 0xf?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000075750 sp=0xc000075730 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc0000757e0 sp=0xc000075750 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0000757e8 sp=0xc0000757e0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 35 [GC worker (idle)]:
+runtime.gopark(0x63fd7654c30c?, 0x3?, 0x26?, 0x9?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000514f50 sp=0xc000514f30 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc000514fe0 sp=0xc000514f50 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc000514fe8 sp=0xc000514fe0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 36 [GC worker (idle)]:
+runtime.gopark(0x63fd946c659e?, 0x3?, 0x69?, 0x3?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000515750 sp=0xc000515730 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc0005157e0 sp=0xc000515750 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0005157e8 sp=0xc0005157e0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 37 [GC worker (idle)]:
+runtime.gopark(0x63fd946ce5b0?, 0x1?, 0xd0?, 0xfb?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000515f50 sp=0xc000515f30 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc000515fe0 sp=0xc000515f50 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc000515fe8 sp=0xc000515fe0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 38 [GC worker (idle)]:
+runtime.gopark(0x63fd946ccb86?, 0x1?, 0x90?, 0xf5?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000516750 sp=0xc000516730 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc0005167e0 sp=0xc000516750 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0005167e8 sp=0xc0005167e0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 25 [GC worker (idle)]:
+runtime.gopark(0x63fd5c3437c7?, 0x3?, 0x15?, 0x30?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000075f50 sp=0xc000075f30 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc000075fe0 sp=0xc000075f50 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc000075fe8 sp=0xc000075fe0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 26 [GC worker (idle)]:
+runtime.gopark(0x63fd7654c109?, 0x1?, 0x34?, 0x7d?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000510750 sp=0xc000510730 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc0005107e0 sp=0xc000510750 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0005107e8 sp=0xc0005107e0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 27 [GC worker (idle)]:
+runtime.gopark(0x63fd946d1ce4?, 0x3?, 0xcb?, 0x32?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000510f50 sp=0xc000510f30 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc000510fe0 sp=0xc000510f50 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc000510fe8 sp=0xc000510fe0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 28 [GC worker (idle)]:
+runtime.gopark(0x63fd7654c427?, 0x1?, 0x54?, 0xd5?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000511750 sp=0xc000511730 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc0005117e0 sp=0xc000511750 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0005117e8 sp=0xc0005117e0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 29 [GC worker (idle)]:
+runtime.gopark(0x63fd946ca944?, 0x1?, 0xd9?, 0x3f?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000511f50 sp=0xc000511f30 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc000511fe0 sp=0xc000511f50 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc000511fe8 sp=0xc000511fe0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 30 [GC worker (idle)]:
+runtime.gopark(0x10b08520?, 0x1?, 0x10?, 0x2e?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000512750 sp=0xc000512730 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc0005127e0 sp=0xc000512750 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0005127e8 sp=0xc0005127e0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 31 [GC worker (idle)]:
+runtime.gopark(0x10b08520?, 0x1?, 0x70?, 0x37?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000512f50 sp=0xc000512f30 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc000512fe0 sp=0xc000512f50 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc000512fe8 sp=0xc000512fe0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 32 [GC worker (idle)]:
+runtime.gopark(0x63fd946c66ea?, 0x3?, 0x80?, 0x40?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000513750 sp=0xc000513730 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc0005137e0 sp=0xc000513750 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc0005137e8 sp=0xc0005137e0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+goroutine 33 [GC worker (idle)]:
+runtime.gopark(0x63fd946c71ed?, 0x1?, 0xe1?, 0x2e?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:398 +0xce fp=0xc000513f50 sp=0xc000513f30 pc=0x43e6ae
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1293 +0xe5 fp=0xc000513fe0 sp=0xc000513f50 pc=0x4212a5
+runtime.goexit()
+	/usr/local/go/src/runtime/asm_amd64.s:1650 +0x1 fp=0xc000513fe8 sp=0xc000513fe0 pc=0x46e0a1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1217 +0x1c
+
+rax    0x7180f4000bf0
+rbx    0xc000490500
+rcx    0x7180f4000030
+rdx    0x1a
+rdi    0x71810cff8b60
+rsi    0x100
+rbp    0x71810cff8d80
+rsp    0x71810cff8b58
+r8     0x0
+r9     0x7180f4000bf0
+r10    0x7180f40004b0
+r11    0x7180f4000090
+r12    0x9
+r13    0x71810cff8d50
+r14    0x71810cff8b60
+r15    0x0
+rip    0x7180ec649a70
+rflags 0x10206
+cs     0x33
+fs     0x0
+gs     0x0

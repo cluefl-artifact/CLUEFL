@@ -1,0 +1,11 @@
+[Case 24]
+
+Title: Submitting an image as the first argument in a prompt to a LLaVA model results in `Unknown command`
+
+Description:
+```
+ollama run llava
+>>> /Users/bruce/Downloads/Ollama_christmas_background.png hi
+Unknown command '/Users/bruce/Downloads/Ollama_christmas_background.png'. Type /? for help
+>>>
+```

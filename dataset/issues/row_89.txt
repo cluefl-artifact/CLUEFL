@@ -1,0 +1,27 @@
+[Case 89]
+
+Title: Ollama on Windows occupied all available ports when downloading
+
+Description:
+### What is the issue?
+
+When I'm trying to download a model from Ollama for Windows, after a while, my browsers cannot visit any other website, showing "connection refused". And the download would also fail (after the first part of this model finished, the next part cannot start and reports error).
+The log `~/AppData/Local/Ollama/server.log` shows `Error: listen tcp 127.0.0.1:11434: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.`
+I also used the `netstat`, which shows that port number up to 65535 is occupied by ollama.
+Is there any way to solve it?
+
+### OS
+
+Windows
+
+### GPU
+
+Nvidia
+
+### CPU
+
+AMD
+
+### Ollama version
+
+Win 0.3.12

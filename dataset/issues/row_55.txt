@@ -1,0 +1,15 @@
+[Case 55]
+
+Title: ``/load`` with no parameters to clear chat context
+
+Description:
+It would be fantastic to have a command that clears a chat's context.
+
+At the moment, getting a fresh context can be done with
+
+- ``/bye``, then starting the client again. Few keystrokes, but long wait time for the model to be reloaded.
+- ``/load <model>``, where ``<model>`` is the name of the most recently loaded model. Fast (same model stays in memory), but many keystrokes, especially with non-latest models.
+
+As discussed [here](https://github.com/ollama/ollama/issues/1751), it would be great to add a ``/load`` command (no parameters) which has the same effect as ``/load <most recent model>``.
+
+Thank you for ollama, it's awesome!

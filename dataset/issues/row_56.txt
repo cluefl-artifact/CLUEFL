@@ -1,0 +1,66 @@
+[Case 56]
+
+Title: CORS configuration error blocking authorization in Ollama's OpenAI compatible endpoint | CORS not working in Safari (but does in Chrome)
+
+Description:
+### What is the issue?
+
+Related: #3571 
+
+Ollama's implementation of an OpenAI-compatible endpoint faces a CORS (Cross-Origin Resource Sharing) configuration issue. The preflight OPTIONS response currently includes the headers 
+
+```http
+HTTP/1.1 204 No Content
+Access-Control-Allow-Headers: Origin,Content-Length,Content-Type
+Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,HEAD,OPTIONS
+Access-Control-Allow-Origin: *
+Access-Control-Max-Age: 43200
+Date: Sun, 28 Apr 2024 10:41:22 GMT
+````
+
+However, this setup is insufficient for compatibility with OpenAI's authentication requirements, which utilize the `Authorization` header.
+
+When attempting POST requests, browsers enforce security policies that block the request due to the absence of the Authorization header in the Access-Control-Allow-Headers. This results in the error: `missing token 'authorization' in CORS header 'Access-Control-Allow-Headers' from CORS preflight channel.`
+
+To resolve this issue, the CORS configuration in the Gin middleware should be updated to include Authorization in the Access-Control-Allow-Headers:
+
+https://github.com/ollama/ollama/blob/114c932a8e872846fc714353c65d041feb886027/server/routes.go#L972-L993
+
+### OS
+
+Linux
+
+### GPU
+
+AMD
+
+### CPU
+
+AMD
+
+### Ollama version
+
+0.1.32
+---
+### What is the issue?
+
+I can't make API requests from Safari.
+I've enabled all origins "*" and it perfectly works in Chrome, but Safari just throws CORS errors.
+I've tried with the ollama/browser npm package and a manual fetch request, to make sure it's not the problem.
+Both are failing
+
+### OS
+
+macOS
+
+### GPU
+
+Apple
+
+### CPU
+
+Apple
+
+### Ollama version
+
+0.1.32

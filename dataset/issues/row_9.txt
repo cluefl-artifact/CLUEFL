@@ -1,0 +1,18 @@
+[Case 9]
+
+Title: Getting permission denied when attempting to create a model 
+
+Description:
+ollama version: v0.1.0
+
+**Steps to Reproduce:**
+
+- Ran` curl https://ollama.ai/install.sh | sh` to install ollama.
+- Navigated to ollama/examples/devops-engineer/.
+- Executed `ollama create devops-engineer -f ./Modelfile`.
+
+Error Encountered:
+`couldn't open modelfile '/root/ollama/examples/devops-engineer/Modelfile'. Error: failed to open file: open /root/ollama/examples/devops-engineer/Modelfile: permission denied.`
+
+![image](https://github.com/jmorganca/ollama/assets/1252959/4da3d481-87f3-4472-aba8-97ceb71df8f0)
+After trying to set the Model file with 755 in my WSL environment, I still couldn't get it to work. I'm wondering if there is a bug with the recent Linux release.

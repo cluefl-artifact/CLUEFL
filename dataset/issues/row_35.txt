@@ -1,0 +1,6 @@
+[Case 35]
+
+Title: generate-rocm failing for all builds
+
+Description:
+https://github.com/ollama/ollama/actions/runs/7802488482/job/21280059103

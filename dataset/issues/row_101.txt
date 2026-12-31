@@ -1,0 +1,28 @@
+[Case 101]
+
+Title: I import a IQ_4XS model but get an IQ1_M
+
+Description:
+### What is the issue?
+
+As the title says, I imported a custom gguf model, which is of the IQ_4XS quantization type. But after importing it, ollama show displays it as IQ1_M. Is this behavior expected? Because I saw in previous issues that support for IQ_4XS has been added, so this confuses me.
+![image](https://github.com/user-attachments/assets/aab46156-2b61-4e36-a24f-c512ea3b7ce1)
+![image](https://github.com/user-attachments/assets/aef1b4a8-4e46-414f-9c0f-1547a905b510)
+
+[the gguf file](https://huggingface.co/SakuraLLM/Sakura-14B-Qwen2.5-v1.0-GGUF/blob/main/sakura-14b-qwen2.5-v1.0-iq4xs.gguf)
+
+### OS
+
+Windows
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.4.4

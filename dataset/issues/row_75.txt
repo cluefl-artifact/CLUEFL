@@ -1,0 +1,31 @@
+[Case 75]
+
+Title: GPU ID initialization incorrect - CPUs not always first in list
+
+Description:
+### What is the issue?
+
+In `amd_linux.go`, it is assumed that "CPUs are always first in the list" when calculating the gpu id:
+```
+// CPUs are always first in the list
+gpuID := nodeID - cpuCount
+```
+however, this is not always the case when the number of topology nodes is greater than 10 (which I unfortunately have), as this results in, for example, the node ids (0, 1, 10, 11, 2, 3...), as the file glob returns things alphabetically. This is a problem when nodes 0-3 are CPUs and 4-11 are GPUs, as 10,11 get set to 8,9 with the current implementation, which results in a gap for gpu ids 6-7. 
+
+I am guessing this could be solved though a natural sorting of the list of filename strings before looping through them, or by first calculating all cpu ids before offsetting the gpu ids by the cpu count.
+
+### OS
+
+Linux
+
+### GPU
+
+AMD
+
+### CPU
+
+_No response_
+
+### Ollama version
+
+0.2.1

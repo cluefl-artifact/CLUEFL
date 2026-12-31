@@ -1,0 +1,25 @@
+[Case 83]
+
+Title: Multiple GPU´s Nvidia 56GB VRAM gemma2:27b
+
+Description:
+### What is the issue?
+
+Hi,
+Error: cudaMalloc failed: out of memory 
+
+### OS
+
+Windows
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.3.8

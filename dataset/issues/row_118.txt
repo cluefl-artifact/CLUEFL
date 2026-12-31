@@ -1,0 +1,49 @@
+[Case 118]
+
+Title: Ollama 0.6.6 memory leak with different models
+
+Description:
+### What is the issue?
+
+In the last weeks I see that after an llm was used, the VRAM stay used. Last week I found that the problem is `deepseek-coder-v2:16b`. And yes, I have a Modelfile for this:
+
+```
+FROM deepseek-coder-v2:16b
+PARAMETER num_ctx 24576
+PARAMETER num_predict 8192
+```
+
+The problem I see for `deepseek-coder-v2:16b` and the model generated from the Modelfile.
+
+![Image](https://github.com/user-attachments/assets/40828b75-7c02-4b2d-ab61-9bc113fd2ce3)
+
+```
+:/usr/share/ollama/.ollama/models# grep 5ff0ab */*
+blobs/sha256-34488e453cfe3232810bac05c55d94a471228086fcac9e6b00ef3a671e21fa66:{"model_format":"gguf","model_family":"deepseek2","model_families":["deepseek2"],"model_type":"15.7B","file_type":"Q4_0","architecture":"amd64","os":"linux","rootfs":{"type":"layers","diff_ids":["sha256:5ff0abeeac1d2dbdd5455c0b49ba3b29a9ce3c1fb181b2eef2e948689d55d046","sha256:b321cd7de6c7494351e6f0f6b4588378af4bf9cb6d2e0bba022ad81e72d9a776","sha256:4bb71764481f96d4161efc810c6185a0d0eb5a50ab7a0dedbdd283670cbcc2b5","sha256:1c8f573e830ca9b3ebfeb7ace1823146e22b66f99ee223840e7637c9e745e1c7","sha256:19f2fb9e8bc65a143f47903ec07dce010fd2873f994b900ea735a4b5022e968d"]}}
+```
+
+and `ollana ps` shows nothing.
+
+And I saw this in the last weeks. I would say, this problem war in 0.6.5, 0.6.4 ... too.
+
+### Relevant log output
+
+```shell
+
+```
+
+### OS
+
+Linux
+
+### GPU
+
+Nvidia
+
+### CPU
+
+AMD
+
+### Ollama version
+
+0.6.6

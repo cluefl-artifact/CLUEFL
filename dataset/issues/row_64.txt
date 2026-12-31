@@ -1,0 +1,49 @@
+[Case 64]
+
+Title: llama 70b takes 5.5 min to load on A100
+
+Description:
+### What is the issue?
+
+I've installed the model in the Ollama Docker pod successfully. However, when attempting to execute a query, there seems to be an issue. I've tried running "ollama run llama3:instruct," but the spinner just keeps spinning.
+
+Here's a breakdown of the steps I've taken:
+
+- Executed the command to install the llama3 model:
+```
+ollama run llama3:instruct
+```
+- After the installation completed, I immediately tried asking a question, but received no response. I waited for a considerable amount of time, but nothing changed.
+- I also attempted to run a curl command inside the pod, but encountered the same issue. The command seemed to get stuck, with no response.
+```
+curl http://localhost:11434/api/generate -d '{
+  "model": "llama3",
+  "prompt": "What color is the sky at different times of the day?"
+}'
+```
+- I even checked the logs of the pod, but unfortunately, I didn't come across any helpful information.
+
+![image](https://github.com/ollama/ollama/assets/112613598/37be3d25-7482-43c2-82a3-192ec7c5d500)
+
+![image](https://github.com/ollama/ollama/assets/112613598/aa85c458-b724-4707-a9f6-964bf53e5c9f)
+
+![image](https://github.com/ollama/ollama/assets/112613598/040a84ff-e18b-4166-b517-b119b68f3080)
+
+
+Note: The server appeared to be up and listening on port 11434.
+
+### OS
+
+Linux
+
+### GPU
+
+_No response_
+
+### CPU
+
+_No response_
+
+### Ollama version
+
+llama3:instruct

@@ -1,0 +1,6 @@
+[Case 45]
+
+Title: Add ENVIRONMENT section to CLI usage
+
+Description:
+This issue is to track the addition of a help section for configuring the Ollama CLI with environment variables.

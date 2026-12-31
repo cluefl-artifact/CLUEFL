@@ -1,0 +1,28 @@
+[Case 58]
+
+Title: Document the different windows downloads
+
+Description:
+### What is the issue?
+
+Please document what the different windows downloads available, are actually doing and their difference.
+ 
+
+![2024-0430_125911_Releases_·_ollamaollama_—_Mozilla_Firefox](https://github.com/ollama/ollama/assets/52289379/f1718e0e-b00b-401a-82aa-48bb978feca5)
+ 
+
+### OS
+
+Windows
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Intel
+
+### Ollama version
+
+_No response_

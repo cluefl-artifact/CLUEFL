@@ -1,0 +1,11 @@
+[Case 48]
+
+Title: Piping to `stdin` does not work in windows
+
+Description:
+Minor issue, but piping to stdin doesn't work on windows with git bash
+
+```
+$ cat README.md  | ollama run gemma "What is in this document?"
+failed to get console mode for stdin: The handle is invalid.
+```

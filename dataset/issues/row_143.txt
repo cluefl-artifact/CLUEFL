@@ -1,0 +1,51 @@
+[Case 143]
+
+Title: App GUI: model popup doesn't update
+
+Description:
+### What is the issue?
+
+Testing this in Ollama.app for mac 0.17.4 (but have seen this issue for many versions).
+
+1. Start a long chat - this case, it's Qwen3.5
+2. switch to a historical chat using another model
+3. switch back to the running chat
+
+Expected result: UI should be consistent.
+Actual result: model popup can get stick at the model used in the prior completed historical chat.
+
+Example:
+
+Starting chat in Qwen3.5:
+
+<img width="788" alt="Image" src="https://github.com/user-attachments/assets/8a65afe7-eaf2-4ef4-887e-f34dd5c94e64" />
+
+After switching back from another chat - notice that the model selection popup is wrong:
+
+<img width="1674" height="848" alt="Image" src="https://github.com/user-attachments/assets/bd586e72-f62f-47db-a5f4-703495244bc0" />
+
+
+### Relevant log output
+
+```shell
+
+```
+
+### OS
+
+macOS 15.7.4
+
+### GPU
+
+M4 Pro
+
+### CPU
+
+M4 Pro
+
+### Ollama version
+
+many, including in latest 0.17.4
+
+
+Regression testing: often, after the chat has completed, if you switch away and switch back, the model popup will finally update.  Oddly, it  often has 0.5 to 1 second delay before it updates.

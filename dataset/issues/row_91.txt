@@ -1,0 +1,66 @@
+[Case 91]
+
+Title: invalid image input  | invalid image input 
+
+Description:
+### What is the issue?
+
+When test with OpenAI compatibility , I run the example, got this error
+
+> invalid image input
+
+>openai.BadRequestError: Error code: 400 - {'error': {'message': 'invalid image input', 'type': 'invalid_request_error', 'param': None, 'code': None}}
+
+I can raise PR to fix, but I need know how to prepare the image `"image_url": "iVBORw0KGgoAAAANSU...`
+
+ref: https://github.com/ollama/ollama/blob/main/docs/openai.md?plain=1#L40
+
+<img width="903" alt="image" src="https://github.com/user-attachments/assets/32e9cc3c-6185-48b2-b16d-18c4aa28313b">
+
+
+### OS
+
+macOS
+
+### GPU
+
+Apple
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.3.13
+---
+### What is the issue?
+
+When test with OpenAI compatibility , I run the example, got this error
+
+> invalid image input
+
+>openai.BadRequestError: Error code: 400 - {'error': {'message': 'invalid image input', 'type': 'invalid_request_error', 'param': None, 'code': None}}
+
+I can raise PR to fix, but I need know how to prepare the image `"image_url": "iVBORw0KGgoAAAANSU...`
+
+ref: https://github.com/ollama/ollama/blob/main/docs/openai.md?plain=1#L40
+
+<img width="903" alt="image" src="https://github.com/user-attachments/assets/32e9cc3c-6185-48b2-b16d-18c4aa28313b">
+
+
+### OS
+
+macOS
+
+### GPU
+
+Apple
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.3.13

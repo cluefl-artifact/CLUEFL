@@ -1,0 +1,19 @@
+[Case 33]
+
+Title: Overwriting an existing model from a modelfile leaves old blob not deleted
+
+Description:
+### Problem ###
+When I import a GGUF model into ollama, I create a modelfile with "FROM" line and then run `ollama create`, and a blob is created in model directory.
+
+Then I decide to import another GGUF model (different quant parameters), I modify the "FROM" line and the run `ollama create` again. A new blob is created, but the old blob is still in model directory.
+
+If I run `ollama rm` to remove the model, only the second blob is deleted but the old one is still there. I don't know how to properly delete that old blob using ollama command line and I have to delete the file manually.
+
+### Expected behavior ###
+
+When I overwrite a existing model using `ollama create` command, the old blobs should be removed.
+
+Or, there should be an option, like `fsck`, to purge the obsolete blobs from model directory.
+
+Regards,

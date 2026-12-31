@@ -1,0 +1,231 @@
+[Case 115]
+
+Title: vram usage does not go back down after model unloads - stuck in Stopping... | qwen 2.5 coder stuck "Stopping" | Models can't be stopped correctly when using Webui combine with Ollama. | Stopping misbehaving model after some amount of time | Ollama hangs while generating a response
+
+Description:
+### What is the issue?
+
+when i set keep alive to 0 the memory usage does not go all the way back down. also it uses system ram when vram still avalible
+
+gpu 7800xt
+platform windows
+rocm version 6.1
+
+### OS
+
+Windows
+
+### GPU
+
+AMD
+
+### CPU
+
+AMD
+
+### Ollama version
+
+0.4.1
+---
+### What is the issue?
+
+I have an ollama server alone on a server with a L4 Nvidia card : 
+
+Ubuntu 22.04.5 LTS (GNU/Linux 5.15.0-122-generic x86_64)
+NVIDIA-SMI 550.107.02             Driver Version: 550.107.02     CUDA Version: 12.4
+
+The only environment variable I've configured is Environment="OLLAMA_KEEP_ALIVE=360m" (tried various values)
+
+And the ollama server hosts only one model 
+qwen2.5-coder:latest    2b0496514337    4.7 GB    27 hours ago
+
+ollama version is 0.5.4
+
+And this ollama server is used for an internal copilot tool in my company (mainly with continue plugin). We use it also for the embedding (it may be the problem, as you'll see).
+
+Sometimes, the server doesn't handle new queries. There aren't any reply at all, continue plugin waits indefinitely for an answer.
+"ollama ps" shows this
+NAME                    ID              SIZE      PROCESSOR    UNTIL            
+qwen2.5-coder:latest    2b0496514337    6.0 GB    100% GPU     Stopping...
+
+The only method I've found is to restart the service.
+
+Since yesterday, I've got a crontab that every minute checks the status and restarts ollama if it seems stuck. I have a log to have the history.
+
+It happened today again, so I've looked at ollama log, and may have found something.
+
+My log is this : 
+Thu Dec 19 12:47:01 UTC 2024 - Server is running normally.
+Thu Dec 19 12:48:01 UTC 2024 - Detected 'Stopping...' status. Restarting the server...
+
+So I've looked at what happened before, and I've got this
+
+```
+Dec 19 12:43:01 copilot ollama[3122]: [GIN] 2024/12/19 - 12:43:01 | 200 |       28.31µs |       127.0.0.1 | HEAD     "/"
+Dec 19 12:43:01 copilot ollama[3122]: [GIN] 2024/12/19 - 12:43:01 | 200 |       31.81µs |       127.0.0.1 | GET      "/api/ps"
+Dec 19 12:44:01 copilot CRON[44051]: (root) CMD (/root/ollama_detector.sh)
+Dec 19 12:44:01 copilot ollama[3122]: [GIN] 2024/12/19 - 12:44:01 | 200 |       29.14µs |       127.0.0.1 | HEAD     "/"
+Dec 19 12:44:01 copilot ollama[3122]: [GIN] 2024/12/19 - 12:44:01 | 200 |       25.74µs |       127.0.0.1 | GET      "/api/ps"
+Dec 19 12:45:01 copilot CRON[44068]: (root) CMD (/root/ollama_detector.sh)
+Dec 19 12:45:01 copilot ollama[3122]: [GIN] 2024/12/19 - 12:45:01 | 200 |      27.819µs |       127.0.0.1 | HEAD     "/"
+Dec 19 12:45:01 copilot ollama[3122]: [GIN] 2024/12/19 - 12:45:01 | 200 |       27.72µs |       127.0.0.1 | GET      "/api/ps"
+Dec 19 12:45:29 copilot ollama[3122]: [GIN] 2024/12/19 - 12:45:29 | 200 |        30m40s |   145.239.103.2 | POST     "/api/embed"
+Dec 19 12:46:01 copilot CRON[44083]: (root) CMD (/root/ollama_detector.sh)
+Dec 19 12:46:01 copilot ollama[3122]: [GIN] 2024/12/19 - 12:46:01 | 200 |      32.771µs |       127.0.0.1 | HEAD     "/"
+Dec 19 12:46:01 copilot ollama[3122]: [GIN] 2024/12/19 - 12:46:01 | 200 |      28.599µs |       127.0.0.1 | GET      "/api/ps"
+Dec 19 12:46:10 copilot ollama[3122]: [GIN] 2024/12/19 - 12:46:10 | 200 |        31m22s |   145.239.103.2 | POST     "/api/embed"
+Dec 19 12:46:46 copilot ollama[3122]: [GIN] 2024/12/19 - 12:46:46 | 200 |        31m57s |   145.239.103.2 | POST     "/api/embed"
+Dec 19 12:47:01 copilot CRON[44098]: (root) CMD (/root/ollama_detector.sh)
+Dec 19 12:47:01 copilot ollama[3122]: [GIN] 2024/12/19 - 12:47:01 | 200 |      29.859µs |       127.0.0.1 | HEAD     "/"
+Dec 19 12:47:01 copilot ollama[3122]: [GIN] 2024/12/19 - 12:47:01 | 200 |       31.32µs |       127.0.0.1 | GET      "/api/ps"
+Dec 19 12:48:01 copilot CRON[44115]: (root) CMD (/root/ollama_detector.sh)
+Dec 19 12:48:01 copilot ollama[3122]: [GIN] 2024/12/19 - 12:48:01 | 200 |      26.699µs |       127.0.0.1 | HEAD     "/"
+Dec 19 12:48:01 copilot ollama[3122]: [GIN] 2024/12/19 - 12:48:01 | 200 |       22.65µs |       127.0.0.1 | GET      "/api/ps"
+Dec 19 12:48:01 copilot systemd[1]: Stopping Ollama Service...
+```
+So, it seems that the server was "ok" for 5 minutes before my cron detected something.
+
+But actually, the previous line is : 
+`Dec 19 12:42:52 copilot ollama[3122]: time=2024-12-19T12:42:52.483Z level=ERROR source=routes.go:479 msg="embedding generation failed" error="context canceled"
+`
+
+And before this line, from 12:42:13 up to the previous line, the log is filled with 23 493 lines of log (!)
+
+It looks like this
+
+```
+Dec 19 12:42:52 copilot ollama[3122]: time=2024-12-19T12:42:52.479Z level=INFO source=server.go:875 msg="aborting embedding request due to client closing the connection"
+Dec 19 12:42:52 copilot ollama[3122]: time=2024-12-19T12:42:52.481Z level=INFO source=server.go:875 msg="aborting embedding request due to client closing the connection"
+Dec 19 12:42:52 copilot ollama[3122]: message repeated 6 times: [ time=2024-12-19T12:42:52.481Z level=INFO source=server.go:875 msg="aborting embedding request due to client closing the connection"]
+Dec 19 12:42:52 copilot ollama[3122]: time=2024-12-19T12:42:52.479Z level=INFO source=server.go:875 msg="aborting embedding request due to client closing the connection"
+Dec 19 12:42:52 copilot ollama[3122]: time=2024-12-19T12:42:52.479Z level=INFO source=server.go:875 msg="aborting embedding request due to client closing the connection"
+Dec 19 12:42:52 copilot ollama[3122]: time=2024-12-19T12:42:52.481Z level=INFO source=server.go:875 msg="aborting embedding request due to client closing the connection"
+Dec 19 12:42:52 copilot ollama[3122]: message repeated 55 times: [ time=2024-12-19T12:42:52.481Z level=INFO source=server.go:875 msg="aborting embedding request due to client closing the connection"]
+
+```
+
+Seems somethhing wrong, don't you think ?
+
+By the way, when my crontab restarted ollama, I've had thousands of other log lines like this before seeing the log for the server startup
+
+### OS
+
+Linux
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.5.4
+---
+### What is the issue?
+
+Very confirmed that model stops outputting words arl, but Ollama still running with no text outputting. and it can't be stopped so I can;t change another model or continue use it.it's going to be stuck forever if I not force quit and restart.
+
+### Relevant log output
+
+```shell
+NAME                                    ID              SIZE     PROCESSOR    UNTIL       
+hf.co/xwen-team/Xwen-72B-Chat:latest    ffc000f9c47a    48 GB    100% GPU     Stopping...    
+(base) cheziming@chezimingdeMini ~ % ollama stop hf.co/xwen-team/Xwen-72B-Chat:latest
+
+Its like this.stop command couldn't stop the model is running, it'll stuck forever at first two line if I don't force quit.
+```
+
+### OS
+
+macOS
+
+### GPU
+
+Apple
+
+### CPU
+
+Apple
+
+### Ollama version
+
+0.5.7
+---
+Combination bug and feature request, I think.
+
+On multiple occasions a model (usually starcoder2) seems to get stuck, even with simple tasks like `list all the numbers from 1 to 250, then exit.` - this exact instruction has caused starcoderv2 to spin on my machine for the last 16 hours. Using `ollama ps` I see that it's trying to stop (`starcoder2:latest    9f4ae0aff61e    3.0 GB    100% GPU     Stopping...`) but this too has been waiting for the last 16 hours.
+
+I'd like to see a maximum runtime option - either per model or global - added so that I can stop a model after some amount of time when it's clear that my request is not going to complete, as well as having a flag to `ollama stop` to just stop the misbehaving model right now, like `pkill -9 -f "ollama runner"` would do.
+
+Right now it looks like `stop` sends an empty generate request with a timeout of 0 which seems to allow the model to gracefully unload. We're past that now - I want ollama to immediately terminate that runner.
+
+* ollama 0.5.12 (w/ ROCm)
+* Ubuntu 24.04.2 LTS
+* Kernel 6.8.0-54-generic x86_64
+* `AMD Ryzen 7 2700X Eight-Core Processor`
+* ROCm 6.3.3.60303-74~24.04
+* Radeon RX 7900 XTX, gfx1100
+
+
+```
+Mar 02 14:25:34 ryzen ollama[1815]: time=2025-03-02T14:25:34.971-08:00 level=INFO source=amd_linux.go:386 msg="amdgpu is supported" gpu=GPU-d8607413b0e3a90b gpu_type=gfx1100
+Mar 02 14:25:34 ryzen ollama[1815]: time=2025-03-02T14:25:34.994-08:00 level=INFO source=types.go:130 msg="inference compute" id=GPU-d8607413b0e3a90b library=rocm variant="" compute=gfx1100 driver=6.10 name=1002:744c total="20.0 GiB" available="19.9 GiB"
+```
+---
+### What is the issue?
+
+Models tested with: Llama3.1:8b, Qwen2.5:14b, Gemma3:12b
+
+Issue: Ollama repeatedly stops generating a response midway through agent execution causing a hanged state. I've been experiencing this very often after switching to 0.6.x. The number of tokens in input + output is lesser than set ctx_num. Once the time alive period runs out, the model is stuck at 'stopping' state.
+
+### Relevant log output
+
+```shell
+Apr 03 22:48:12 ip-xxx-xx-xx-xxx ollama[743374]: [GIN] 2025/04/03 - 22:48:12 | 200 |     120.452µs |       127.0.0.1 | GET      "/api/ps"
+Apr 03 22:48:12 ip-xxx-xx-xx-xxx ollama[743374]: [GIN] 2025/04/03 - 22:48:12 | 200 |      28.131µs |       127.0.0.1 | HEAD     "/"
+Apr 03 22:44:37 ip-xxx-xx-xx-xxx ollama[743374]: [GIN] 2025/04/03 - 22:44:37 | 200 |  5.054276458s |       127.0.0.1 | POST     "/api/chat"
+Apr 03 22:44:32 ip-xxx-xx-xx-xxx ollama[743374]: [GIN] 2025/04/03 - 22:44:32 | 200 | 22.029005923s |       127.0.0.1 | POST     "/api/chat"
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: time=2025-04-03T22:44:16.649Z level=INFO source=server.go:619 msg="llama runner started in 2.01 seconds"
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model: graph splits = 2
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model: graph nodes  = 1030
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model:  CUDA_Host compute buffer size =   168.01 MiB
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model:      CUDA0 compute buffer size =  5312.00 MiB
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model:  CUDA_Host  output buffer size =     2.02 MiB
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model: KV self size  = 10240.00 MiB, K (f16): 5120.00 MiB, V (f16): 5120.00 MiB
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_kv_cache_init:      CUDA0 KV buffer size = 10240.00 MiB
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_kv_cache_init: kv_size = 81920, offload = 1, type_k = 'f16', type_v = 'f16', n_layer = 32, can_shift = 1
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model: n_ctx_per_seq (20480) < n_ctx_train (131072) -- the full capacity of the model will not be utilized
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model: freq_scale    = 1
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model: freq_base     = 500000.0
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model: flash_attn    = 0
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model: n_ubatch      = 512
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model: n_batch       = 2048
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model: n_ctx_per_seq = 20480
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model: n_ctx         = 81920
+Apr 03 22:44:16 ip-xxx-xx-xx-xxx ollama[743374]: llama_init_from_model: n_seq_max     = 4
+Apr 03 22:44:15 ip-xxx-xx-xx-xxx ollama[743374]: load_tensors:   CPU_Mapped model buffer size =   281.81 MiB
+Apr 03 22:44:15 ip-xxx-xx-xx-xxx ollama[743374]: load_tensors:        CUDA0 model buffer size =  4403.49 MiB
+Apr 03 22:44:15 ip-xxx-xx-xx-xxx ollama[743374]: load_tensors: offloaded 33/33 layers to GPU
+Apr 03 22:44:15 ip-xxx-xx-xx-xxx ollama[743374]: load_tensors: offloading output layer to GPU
+Apr 03 22:44:15 ip-xxx-xx-xx-xxx ollama[743374]: load_tensors: offloading 32 repeating layers to GPU
+Apr 03 22:44:15 ip-xxx-xx-xx-xxx ollama[743374]: load_tensors: loading model tensors, this can take a while... (mmap = true)
+```
+
+### OS
+
+Linux
+
+### GPU
+
+Nvidia A10G 24g x 4
+
+### CPU
+
+AMD 
+
+### Ollama version
+
+0.6.3

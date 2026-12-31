@@ -1,0 +1,17 @@
+[Case 27]
+
+Title: Windows build is broken.
+
+Description:
+```bash
+go build .
+# github.com/jmorganca/ollama/llm
+
+llm\llm.go:83:17: undefined: gpu.GetGPUInfo
+llm\llm.go:89:9: undefined: nativeInit
+llm\llm.go:92:109: undefined: extServer
+llm\llm.go:94:15: undefined: newDynamicShimExtServer
+llm\llm.go:101:9: undefined: newDefaultExtServer
+llm\llama.go:211:24: undefined: libEmbed
+llm\llama.go:218:19: undefined: libEmbed
+```

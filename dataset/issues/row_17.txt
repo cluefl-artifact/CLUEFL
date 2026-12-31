@@ -1,0 +1,16 @@
+[Case 17]
+
+Title: CPU instead of GPU for Q5_1 models
+
+Description:
+Using alfred q5_1 model uses CPU instead of GPU, latest is using GPU properly
+
+Tested on Apple M2 Ultra (cores: 8E+16P+76GPU) 192GB RAM using asitop
+
+Here commands and attached logs:
+`ollama run alfred:40b-1023-q5_1 "give me a list of document with {city:city name, country:country name} at least 3 use json format"`
+
+`ollama run latest "give me a list of document with {city:city name, country:country name} at least 3 use json format"`
+
+[serverCPU.log](https://github.com/jmorganca/ollama/files/13404438/serverCPU.log)
+[serverGPU.log](https://github.com/jmorganca/ollama/files/13404439/serverGPU.log)

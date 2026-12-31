@@ -1,0 +1,152 @@
+[Case 132]
+
+Title: Ollama 0.13.0 docker fails with cuda on ARM
+
+Description:
+### What is the issue?
+
+Ollama 0.13.0 fails with 500 error when running on ARM64/Ampere
+
+Downgrading to 0.12.9 fixes the issue.
+
+```
+nvidia-smi 
+Thu Nov 20 13:49:55 2025       
++---------------------------------------------------------------------------------------+
+| NVIDIA-SMI 535.247.01             Driver Version: 535.247.01   CUDA Version: 12.2     |
+|-----------------------------------------+----------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |         Memory-Usage | GPU-Util  Compute M. |
+|                                         |                      |               MIG M. |
+|=========================================+======================+======================|
+|   0  NVIDIA RTX A5000               On  | 00000002:01:00.0 Off |                  Off |
+|  0%   36C    P8              14W / 230W |      1MiB / 24564MiB |      0%      Default |
+|                                         |                      |                  N/A |
++-----------------------------------------+----------------------+----------------------+
+|   1  NVIDIA RTX A5000               On  | 00000003:01:00.0 Off |                  Off |
+|  0%   37C    P8              16W / 230W |      1MiB / 24564MiB |      0%      Default |
+|                                         |                      |                  N/A |
++-----------------------------------------+----------------------+----------------------+
+                                                                                         
++---------------------------------------------------------------------------------------+
+| Processes:                                                                            |
+|  GPU   GI   CI        PID   Type   Process name                            GPU Memory |
+|        ID   ID                                                             Usage      |
+|=======================================================================================|
+|  No running processes found                                                           |
++---------------------------------------------------------------------------------------+
+```
+
+### Relevant log output
+
+```shell
+ollama  | //ml/backend/ggml/ggml/src/ggml-cuda/template-instances/../mma.cuh:445: ERROR: CUDA kernel mma has no device code compatible with CUDA arch 720. ggml-cuda.cu was compiled for: __CUDA_ARCH_LIST__
+... (repeated)
+ollama  | //ml/backend/ggml/ggml/src/ggml-cuda/template-instances/../mma.cuh:445: ERROR: CUDA kernel mma has no device code compatible with CUDA arch 720. ggml-cuda.cu was compiled for: __CUDA_ARCH_LIST__
+ollama  | ggml_cuda_compute_forward: ROPE failed
+ollama  | CUDA error: unspecified launch failure
+ollama  |   current device: 0, in function ggml_cuda_compute_forward at //ml/backend/ggml/ggml/src/ggml-cuda/ggml-cuda.cu:2672
+ollama  |   err
+ollama  | //ml/backend/ggml/ggml/src/ggml-cuda/ggml-cuda.cu:88: CUDA error
+ollama  | /usr/lib/ollama/libggml-base.so(+0x23050)[0xffff48033050]
+ollama  | /usr/lib/ollama/libggml-base.so(ggml_print_backtrace+0x268)[0xffff4803302c]
+ollama  | /usr/lib/ollama/libggml-base.so(ggml_abort+0xe0)[0xffff48031fc0]
+ollama  | /usr/lib/ollama/cuda_jetpack5/libggml-cuda.so(+0xd6cd4)[0xffff004d6cd4]
+ollama  | /usr/lib/ollama/cuda_jetpack5/libggml-cuda.so(+0xe3b74)[0xffff004e3b74]
+ollama  | /usr/lib/ollama/cuda_jetpack5/libggml-cuda.so(+0xe4df4)[0xffff004e4df4]
+ollama  | /usr/bin/ollama(+0xf339ec)[0xaaaab49b39ec]
+ollama  | /usr/bin/ollama(+0xec4730)[0xaaaab4944730]
+ollama  | /usr/bin/ollama(+0x370b4c)[0xaaaab3df0b4c]
+ollama  | SIGABRT: abort
+ollama  | PC=0xffff917c7608 m=26 sigcode=18446744073709551610
+ollama  | signal arrived during cgo execution
+ollama  | 
+ollama  | goroutine 965 gp=0x40004f7880 m=26 mp=0x4000204008 [syscall]:
+ollama  | runtime.cgocall(0xaaaab4944708, 0x40000bda78)
+ollama  | 	runtime/cgocall.go:167 +0x44 fp=0x40000bda30 sp=0x40000bd9f0 pc=0xaaaab3de5954
+ollama  | github.com/ollama/ollama/ml/backend/ggml._Cfunc_ggml_backend_sched_graph_compute_async(0xffff18000ba0, 0xfff8f000d8d0)
+ollama  | 	_cgo_gotypes.go:963 +0x34 fp=0x40000bda70 sp=0x40000bda30 pc=0xaaaab41baa74
+ollama  | github.com/ollama/ollama/ml/backend/ggml.(*Context).ComputeWithNotify.func2(...)
+ollama  | 	github.com/ollama/ollama/ml/backend/ggml/ggml.go:825
+ollama  | github.com/ollama/ollama/ml/backend/ggml.(*Context).ComputeWithNotify(0x4000416080, 0x4000ca38f0?, {0x4000e03580, 0x1, 0x2?})
+ollama  | 	github.com/ollama/ollama/ml/backend/ggml/ggml.go:825 +0x1a8 fp=0x40000bdb50 sp=0x40000bda70 pc=0xaaaab41c47b8
+ollama  | github.com/ollama/ollama/runner/ollamarunner.(*Server).computeBatch(0x400017c000, {0x0, {0xaaaab51268f0, 0x4000416080}, {0xaaaab5130e80, 0x40002e7c38}, {0x4000209800, 0xb, 0x10}, {{0xaaaab5130e80, ...}, ...}, ...})
+ollama  | 	github.com/ollama/ollama/runner/ollamarunner/runner.go:723 +0x70c fp=0x40000bded0 sp=0x40000bdb50 pc=0xaaaab426b91c
+ollama  | github.com/ollama/ollama/runner/ollamarunner.(*Server).run.gowrap1()
+ollama  | 	github.com/ollama/ollama/runner/ollamarunner/runner.go:458 +0x5c fp=0x40000bdfd0 sp=0x40000bded0 pc=0xaaaab4269c8c
+ollama  | runtime.goexit({})
+ollama  | 	runtime/asm_arm64.s:1223 +0x4 fp=0x40000bdfd0 sp=0x40000bdfd0 pc=0xaaaab3df0d54
+ollama  | created by github.com/ollama/ollama/runner/ollamarunner.(*Server).run in goroutine 66
+ollama  | 	github.com/ollama/ollama/runner/ollamarunner/runner.go:458 +0x22c
+... 
+ollama  | goroutine 952 gp=0x40004f76c0 m=nil [chan receive]:
+ollama  | runtime.gopark(0x736501?, 0x795465726977a0c4?, 0xf8?, 0xfa?, 0xaaaab41436a0?)
+ollama  | 	runtime/proc.go:435 +0xc8 fp=0x40004dfaa0 sp=0x40004dfa80 pc=0xaaaab3de8e68
+ollama  | runtime.chanrecv(0x4000132150, 0x0, 0x1)
+ollama  | 	runtime/chan.go:664 +0x42c fp=0x40004dfb20 sp=0x40004dfaa0 pc=0xaaaab3d84bec
+ollama  | runtime.chanrecv1(0xaaaab4c4e1fc?, 0x2c?)
+ollama  | 	runtime/chan.go:506 +0x14 fp=0x40004dfb50 sp=0x40004dfb20 pc=0xaaaab3d84784
+ollama  | github.com/ollama/ollama/runner/ollamarunner.(*Server).computeBatch(0x400017c000, {0x1, {0xaaaab51268f0, 0x4000466040}, {0xaaaab5130e80, 0x40003fd0f8}, {0x4001858008, 0x1, 0x1}, {{0xaaaab5130e80, ...}, ...}, ...})
+ollama  | 	github.com/ollama/ollama/runner/ollamarunner/runner.go:651 +0x130 fp=0x40004dfed0 sp=0x40004dfb50 pc=0xaaaab426b340
+ollama  | github.com/ollama/ollama/runner/ollamarunner.(*Server).run.gowrap1()
+ollama  | 	github.com/ollama/ollama/runner/ollamarunner/runner.go:458 +0x5c fp=0x40004dffd0 sp=0x40004dfed0 pc=0xaaaab4269c8c
+ollama  | runtime.goexit({})
+ollama  | 	runtime/asm_arm64.s:1223 +0x4 fp=0x40004dffd0 sp=0x40004dffd0 pc=0xaaaab3df0d54
+ollama  | created by github.com/ollama/ollama/runner/ollamarunner.(*Server).run in goroutine 66
+ollama  | 	github.com/ollama/ollama/runner/ollamarunner/runner.go:458 +0x22c
+ollama  | 
+ollama  | r0      0x0
+ollama  | r1      0x13a
+ollama  | r2      0x6
+ollama  | r3      0xfff9217af140
+ollama  | r4      0xffff91d7eb50
+ollama  | r5      0x1
+ollama  | r6      0x20
+ollama  | r7      0xfff9217ad8e0
+ollama  | r8      0x83
+ollama  | r9      0x0
+ollama  | r10     0xa
+ollama  | r11     0x101010101010101
+ollama  | r12     0xfff9217ad970
+ollama  | r13     0x0
+ollama  | r14     0x0
+ollama  | r15     0x2cd
+ollama  | r16     0x0
+ollama  | r17     0x0
+ollama  | r18     0x2c8
+ollama  | r19     0x13a
+ollama  | r20     0xfff9217af140
+ollama  | r21     0x6
+ollama  | r22     0xa70
+ollama  | r23     0xffff40605268
+ollama  | r24     0xffff1857d4e8
+ollama  | r25     0xffff0ffec000
+ollama  | r26     0xaaaac5bed210
+ollama  | r27     0xffff0ffeca58
+ollama  | r28     0xfff9217ae530
+ollama  | r29     0xfff9217ad870
+ollama  | lr      0xffff917c75f4
+ollama  | sp      0xfff9217ad860
+ollama  | pc      0xffff917c7608
+ollama  | fault   0x0
+ollama  | time=2025-11-20T04:40:34.280Z level=ERROR source=server.go:1539 msg="post predict" error="Post \"http://127.0.0.1:33547/completion\": EOF"
+ollama  | [GIN] 2025/11/20 - 04:40:34 | 500 |         7m47s |      172.21.0.1 | POST     "/api/chat"
+ollama  | [GIN] 2025/11/20 - 04:40:34 | 500 |         12m0s |      172.21.0.1 | POST     "/api/chat"
+ollama  | time=2025-11-20T04:40:34.375Z level=ERROR source=server.go:265 msg="llama runner terminated" error="exit status 2"
+```
+
+### OS
+
+Docker
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Other
+
+### Ollama version
+
+0.13.0

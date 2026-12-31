@@ -1,0 +1,28 @@
+[Case 63]
+
+Title: llama3:70B  pull error
+
+Description:
+### What is the issue?
+
+
+![image](https://github.com/ollama/ollama/assets/11172642/999167fc-a6d3-4833-999c-ece170007074)
+
+
+`Error: max retries exceeded: unexpected EOF`
+
+### OS
+
+Linux
+
+### GPU
+
+Nvidia
+
+### CPU
+
+Intel
+
+### Ollama version
+
+0.1.33

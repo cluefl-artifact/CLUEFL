@@ -1,0 +1,55 @@
+[Case 68]
+
+Title: Can't install on Fedora 40 due to nvidia driver 555 dependency graph problems
+
+Description:
+### What is the issue?
+
+```
+> curl -fsSL https://ollama.com/install.sh | sh
+>>> Downloading ollama...
+######################################################################## 100.0%#=#=#                                                                         ######################################################################## 100.0%
+>>> Installing ollama to /usr/local/bin...
+>>> Creating ollama user...
+useradd : échec de la réinitialisation de l'entrée de lastlog de l'UID 969:Aucun fichier ou dossier de ce nom
+>>> Adding ollama user to render group...
+>>> Adding ollama user to video group...
+>>> Adding current user to ollama group...
+>>> Creating ollama systemd service...
+>>> Enabling and starting ollama service...
+Created symlink /etc/systemd/system/default.target.wants/ollama.service → /etc/systemd/system/ollama.service.
+>>> Installing NVIDIA repository...
+Ajout du dépôt depuis : https://developer.download.nvidia.com/compute/cuda/repos/fedora37/x86_64/cuda-fedora37.repo
+>>> Installing CUDA driver...
+cuda-fedora37-x86_64                                                                                                         576 kB/s | 157 kB     00:00    
+Erreur : 
+ Problème: requêtes conflictuelles
+  - package cuda-drivers-545.23.06-1.x86_64 from cuda-fedora37-x86_64 requires nvidia-driver >= 3:545.23.06, but none of the providers can be installed
+  - package cuda-drivers-545.23.08-1.x86_64 from cuda-fedora37-x86_64 requires nvidia-driver >= 3:545.23.08, but none of the providers can be installed
+  - package nvidia-driver-3:545.23.06-1.fc37.x86_64 from cuda-fedora37-x86_64 conflicts with xorg-x11-drv-nvidia provided by xorg-x11-drv-nvidia-3:550.90.07-1.fc40.x86_64 from @System
+  - package nvidia-driver-3:545.23.06-1.fc37.x86_64 from cuda-fedora37-x86_64 obsoletes xorg-x11-drv-nvidia provided by xorg-x11-drv-nvidia-3:550.90.07-1.fc40.x86_64 from @System
+  - package nvidia-driver-3:545.23.08-1.fc37.x86_64 from cuda-fedora37-x86_64 conflicts with xorg-x11-drv-nvidia provided by xorg-x11-drv-nvidia-3:550.90.07-1.fc40.x86_64 from @System
+  - package nvidia-driver-3:545.23.08-1.fc37.x86_64 from cuda-fedora37-x86_64 obsoletes xorg-x11-drv-nvidia provided by xorg-x11-drv-nvidia-3:550.90.07-1.fc40.x86_64 from @System
+  - package kmod-nvidia-6.8.11-300.fc40.x86_64-3:550.90.07-1.fc40.x86_64 from @System requires nvidia-kmod-common >= 3:550.90.07, but none of the providers can be installed
+  - problème avec le paquet installé kmod-nvidia-6.8.11-300.fc40.x86_64-3:550.90.07-1.fc40.x86_64
+  - package xorg-x11-drv-nvidia-3:550.90.07-1.fc40.x86_64 from rpmfusion-nonfree-nvidia-driver is filtered out by modular filtering
+  - package xorg-x11-drv-nvidia-cuda-3:550.90.07-1.fc40.x86_64 from rpmfusion-nonfree-nvidia-driver is filtered out by modular filtering
+(essayez d’ajouter « --allowerasing » à la ligne de commande pour remplacer les paquets en conflit ou « --skip-broken » pour ignorer les paquets non installables)
+
+```
+
+### OS
+
+Linux
+
+### GPU
+
+Nvidia
+
+### CPU
+
+AMD
+
+### Ollama version
+
+0.1.44

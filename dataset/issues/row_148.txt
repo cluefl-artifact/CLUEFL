@@ -1,0 +1,65 @@
+[Case 148]
+
+Title: [BUG] Image paths treated as unknown commands when model is launched via TUI (ollama vs ollama run)
+
+Description:
+### What is the issue?
+
+Seemingly, a parsing inconsistency exists between the interactive TUI and the direct model runner
+
+## Description:
+When launching Ollama using the bare `ollama` command, selecting a model from the interactive TUI, entering a file path for an image (e.g., /path/to/image.png) results in an ["Unknown command"](https://github.com/ollama/ollama/blob/ff23dd343f1f22ce6674569ba122a4749364939d/cmd/interactive.go#L504-L507) error. However, when the same model is launched directly using `ollama run <model>`, the image path is correctly parsed and "Added."
+Steps to Reproduce:
+
+   1. Run ollama in the terminal to open the interactive model selector.
+   2. Select a vision-capable model (e.g., qwen3-vl:32b).
+   3. Once the prompt appears, add a file path: /Users/username/image.png
+   4. Observe Error: Unknown command '/Users/username/image.png'.
+
+## Expected Behavior:
+The CLI should recognize the path as an image attachment, just as it does when using ollama run.
+
+## Environment:
+
+* Ollama Version: 0.21.0
+* OS: 
+```shell
+$ sw_vers
+ProductName:		macOS
+ProductVersion:		26.4.1
+BuildVersion:		25E253
+```
+* Model: qwen3-vl:32b
+
+## Additional Context:
+## Logs
+```shell
+$ ollama
+[TUI opens, user selects model]
+>>> /Users/username/image.png describe image
+Unknown command '/Users/username/image.png'. Type /? for help
+```
+
+```shell
+$ ollama run qwen3-vl:32b
+>>> /Users/username/image.png describe image
+Added image '/Users/username/image.png'
+Thinking...
+So, let's describe the image. First, [snip]
+```
+
+### OS
+
+macOS
+
+### GPU
+
+Apple
+
+### CPU
+
+Apple
+
+### Ollama version
+
+0.21.0
